@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneShot AI - Transform PRDs into Web Applications</title>
+    <meta name="description" content="100% client-side web application that transforms Product Requirement Documents into fully functional HTML5/CSS/JavaScript web applications">
+
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z'/><polyline points='14,2 14,8 20,8'/><path d='M10 12l2 2 4-4'/></svg>">
+
+    <!-- Security Headers -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://api.openai.com; img-src 'self' data: blob:; frame-src 'self' blob:;">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+
+    <!-- JSZip for ZIP file generation -->
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+
+    <!-- Prism.js for syntax highlighting -->
+    <link href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+
+    <!-- Marked.js for Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/responsive.css">
+    <link rel="stylesheet" href="styles/generation.css">
+</head>
+<body>
+    <!-- Skip Links for Accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <!-- Header -->
+    <header class="header" role="banner">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>OneShot AI</h1>
+                    <span class="tagline">PRD to Web App in One Shot</span>
+                </div>
+                <nav class="nav" role="navigation" aria-label="Main navigation">
+                    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <ul class="nav-menu">
+                        <li><a href="#features" id="features-link">Features</a></li>
+                        <li><a href="#how-it-works" id="how-it-works-link">How It Works</a></li>
+                        <li><button class="btn btn-secondary" id="settings-btn">Settings</button></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main" role="main">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h2>Transform Your PRDs into Working Web Applications</h2>
+                    <p>Upload your Product Requirements Document and watch as AI generates a complete, functional web application in minutes. 100% client-side processing ensures your data never leaves your device.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary btn-large" id="get-started-btn">
+                            <i data-lucide="upload"></i>
+                            Get Started
+                        </button>
+                        <button class="btn btn-outline" id="demo-btn">
+                            <i data-lucide="play"></i>
+                            View Demo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Application Interface -->
+        <section class="app-interface" id="app-interface" style="display: none;">
+            <div class="container-fluid">
+                <div class="app-layout">
+                    <!-- Sidebar -->
+                    <aside class="sidebar" role="complementary">
+                        <div class="sidebar-header">
+                            <h3>Project Files</h3>
+                            <button class="btn btn-sm btn-outline" id="new-project-btn">
+                                <i data-lucide="plus"></i>
+                                New Project
+                            </button>
+                        </div>
+                        
+                        <!-- File Tree -->
+                        <div class="file-tree" id="file-tree">
+                            <div class="file-tree-empty">
+                                <i data-lucide="folder-open"></i>
+                                <p>No files generated yet</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Project Actions -->
+                        <div class="project-actions">
+                            <button class="btn btn-sm btn-secondary" id="download-project-btn" disabled>
+                                <i data-lucide="download"></i>
+                                Download ZIP
+                            </button>
+                            <button class="btn btn-sm btn-outline" id="save-project-btn" disabled>
+                                <i data-lucide="save"></i>
+                                Save Project
+                            </button>
+                        </div>
+                    </aside>
+
+                    <!-- Main Workspace -->
+                    <div class="workspace">
+                        <!-- Upload Area -->
+                        <div class="upload-area" id="upload-area">
+                            <div class="upload-content">
+                                <i data-lucide="file-text"></i>
+                                <h3>Upload Your PRD</h3>
+                                <p>Drag and drop your Markdown (.md) or text (.txt) file here, or click to browse</p>
+                                <input type="file" id="file-input" accept=".md,.txt" hidden>
+                                <button class="btn btn-primary" id="browse-btn">
+                                    <i data-lucide="folder-open"></i>
+                                    Browse Files
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- PRD Viewer -->
+                        <div class="prd-viewer" id="prd-viewer" style="display: none;">
+                            <div class="prd-header">
+                                <h3>Product Requirements Document</h3>
+                                <div class="prd-actions">
+                                    <button class="btn btn-sm btn-outline" id="edit-prd-btn">
+                                        <i data-lucide="edit"></i>
+                                        Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary" id="generate-btn">
+                                        <i data-lucide="zap"></i>
+                                        Generate App
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Outline -->
+                            <div class="prd-outline" id="prd-outline">
+                                <h4>Document Outline</h4>
+                                <nav class="outline-nav" role="navigation" aria-label="Document outline">
+                                    <!-- Outline will be populated by JavaScript -->
+                                </nav>
+                            </div>
+                            
+                            <!-- Content -->
+                            <div class="prd-content" id="prd-content">
+                                <!-- PRD content will be rendered here -->
+                            </div>
+                        </div>
+
+                        <!-- Generation Progress -->
+                        <div class="generation-progress" id="generation-progress" style="display: none;">
+                            <div class="progress-header">
+                                <h3>Generating Your Application</h3>
+                                <button class="btn btn-sm btn-outline" id="cancel-generation-btn">
+                                    <i data-lucide="x"></i>
+                                    Cancel
+                                </button>
+                            </div>
+                            <div class="progress-steps" id="progress-steps">
+                                <!-- Progress steps will be populated by JavaScript -->
+                            </div>
+                            <div class="progress-log" id="progress-log">
+                                <!-- Generation log will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Preview Panel -->
+                    <div class="preview-panel" id="preview-panel" style="display: none;">
+                        <div class="preview-header">
+                            <div class="preview-header-content">
+                                <div class="preview-title">
+                                    <i data-lucide="monitor" class="preview-icon"></i>
+                                    <h3>Live Preview</h3>
+                                </div>
+                                <div class="preview-actions">
+                                    <button class="btn btn-sm btn-ghost" id="fullscreen-toggle-btn" title="Toggle fullscreen" aria-label="Toggle fullscreen preview">
+                                        <i data-lucide="maximize-2"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="preview-controls">
+                                <div class="device-toggle" role="group" aria-label="Device preview">
+                                    <button class="device-btn active" data-device="desktop" aria-pressed="true">
+                                        <i data-lucide="monitor"></i>
+                                        <span class="device-label">Desktop</span>
+                                    </button>
+                                    <button class="device-btn" data-device="tablet" aria-pressed="false">
+                                        <i data-lucide="tablet"></i>
+                                        <span class="device-label">Tablet</span>
+                                    </button>
+                                    <button class="device-btn" data-device="mobile" aria-pressed="false">
+                                        <i data-lucide="smartphone"></i>
+                                        <span class="device-label">Mobile</span>
+                                    </button>
+                                </div>
+                                <div class="preview-control-actions">
+                                    <button class="btn btn-sm btn-outline" id="refresh-preview-btn" title="Refresh preview">
+                                        <i data-lucide="refresh-cw"></i>
+                                        <span class="btn-label">Refresh</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="preview-container" id="preview-container">
+                            <!-- Loading State -->
+                            <div class="preview-loading" id="preview-loading" style="display: none;">
+                                <div class="loading-spinner"></div>
+                                <p class="loading-text">Loading preview...</p>
+                            </div>
+
+                            <!-- Error State -->
+                            <div class="preview-error" id="preview-error" style="display: none;">
+                                <div class="error-icon">
+                                    <i data-lucide="alert-triangle"></i>
+                                </div>
+                                <h4 class="error-title">Preview Error</h4>
+                                <p class="error-message">Unable to load the preview. Please try refreshing.</p>
+                                <button class="btn btn-sm btn-primary" id="retry-preview-btn">
+                                    <i data-lucide="refresh-cw"></i>
+                                    Retry
+                                </button>
+                            </div>
+
+                            <!-- Preview Iframe -->
+                            <div class="preview-iframe-wrapper">
+                                <iframe
+                                    id="preview-iframe"
+                                    class="preview-iframe"
+                                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                                    title="Generated application preview"
+                                    src="about:blank"
+                                    loading="lazy">
+                                </iframe>
+                            </div>
+
+                            <!-- Fullscreen Exit Button -->
+                            <button class="fullscreen-exit-btn" id="fullscreen-exit-btn" style="display: none;" title="Exit fullscreen" aria-label="Exit fullscreen preview">
+                                <i data-lucide="minimize-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <!-- Settings Modal -->
+    <div class="modal" id="settings-modal" role="dialog" aria-labelledby="settings-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="settings-title">Settings</h2>
+                <button class="modal-close" aria-label="Close settings">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Settings content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Modal -->
+    <div class="modal modal-large" id="features-modal" role="dialog" aria-labelledby="features-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title-section">
+                    <div class="modal-icon">
+                        <i data-lucide="zap"></i>
+                    </div>
+                    <div class="modal-title-content">
+                        <h2 id="features-title">OneShot AI Features</h2>
+                        <p class="modal-subtitle">Transform PRDs into production-ready web applications</p>
+                    </div>
+                </div>
+                <button class="modal-close" aria-label="Close features modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="features-grid">
+                    <!-- V2 6-Stage Generation Architecture -->
+                    <div class="feature-section">
+                        <div class="feature-header">
+                            <div class="feature-icon">
+                                <i data-lucide="layers"></i>
+                            </div>
+                            <h3>V2 6-Stage Generation Architecture</h3>
+                        </div>
+                        <div class="feature-content">
+                            <p class="feature-description">Advanced sequential generation system that produces professional, production-ready applications.</p>
+                            <ul class="feature-list">
+                                <li><span class="stage-number">1</span> JavaScript Functionality Generation</li>
+                                <li><span class="stage-number">2</span> HTML Structure Generation</li>
+                                <li><span class="stage-number">3</span> CSS Styling Generation</li>
+                                <li><span class="stage-number">4</span> Cross-Reference Validation</li>
+                                <li><span class="stage-number">5</span> Quality Enhancement</li>
+                                <li><span class="stage-number">6</span> Production Optimization</li>
+                            </ul>
+                            <div class="feature-stats">
+                                <div class="stat">
+                                    <span class="stat-number">40%</span>
+                                    <span class="stat-label">More Features</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-number">100%</span>
+                                    <span class="stat-label">Backward Compatible</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Professional Design System -->
+                    <div class="feature-section">
+                        <div class="feature-header">
+                            <div class="feature-icon">
+                                <i data-lucide="palette"></i>
+                            </div>
+                            <h3>Professional Design System</h3>
+                        </div>
+                        <div class="feature-content">
+                            <p class="feature-description">Comprehensive design system with modern aesthetics and professional polish.</p>
+                            <ul class="feature-list">
+                                <li><span class="feature-highlight">22+</span> Semantic colors with hover variants</li>
+                                <li><span class="feature-highlight">8-tier</span> Typography scale system</li>
+                                <li><span class="feature-highlight">5-tier</span> Professional shadow system</li>
+                                <li><span class="feature-highlight">Glass morphism</span> effects and micro-interactions</li>
+                                <li><span class="feature-highlight">Mobile-first</span> responsive design</li>
+                            </ul>
+                            <div class="design-preview">
+                                <div class="color-palette">
+                                    <div class="color-swatch primary"></div>
+                                    <div class="color-swatch secondary"></div>
+                                    <div class="color-swatch success"></div>
+                                    <div class="color-swatch warning"></div>
+                                    <div class="color-swatch error"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Preview Functionality -->
+                    <div class="feature-section">
+                        <div class="feature-header">
+                            <div class="feature-icon">
+                                <i data-lucide="monitor"></i>
+                            </div>
+                            <h3>Enhanced Live Preview</h3>
+                        </div>
+                        <div class="feature-content">
+                            <p class="feature-description">Real-time preview with professional UX patterns and responsive testing.</p>
+                            <ul class="feature-list">
+                                <li><span class="feature-highlight">Real-time</span> application preview</li>
+                                <li><span class="feature-highlight">Device modes</span> (Desktop, Tablet, Mobile)</li>
+                                <li><span class="feature-highlight">Fullscreen</span> preview with smooth transitions</li>
+                                <li><span class="feature-highlight">Loading states</span> and error handling</li>
+                                <li><span class="feature-highlight">Responsive</span> design validation</li>
+                            </ul>
+                            <div class="preview-demo">
+                                <div class="device-frames">
+                                    <div class="device-frame desktop-frame"></div>
+                                    <div class="device-frame tablet-frame"></div>
+                                    <div class="device-frame mobile-frame"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Accessibility Compliance -->
+                    <div class="feature-section">
+                        <div class="feature-header">
+                            <div class="feature-icon">
+                                <i data-lucide="accessibility"></i>
+                            </div>
+                            <h3>Accessibility Excellence</h3>
+                        </div>
+                        <div class="feature-content">
+                            <p class="feature-description">WCAG 2.1 compliant applications with comprehensive accessibility features.</p>
+                            <ul class="feature-list">
+                                <li><span class="feature-highlight">WCAG 2.1</span> compliance by default</li>
+                                <li><span class="feature-highlight">ARIA</span> attributes and semantic HTML</li>
+                                <li><span class="feature-highlight">Keyboard</span> navigation support</li>
+                                <li><span class="feature-highlight">Screen reader</span> compatibility</li>
+                                <li><span class="feature-highlight">Focus management</span> and contrast ratios</li>
+                            </ul>
+                            <div class="accessibility-badges">
+                                <div class="badge wcag-badge">WCAG 2.1</div>
+                                <div class="badge aria-badge">ARIA</div>
+                                <div class="badge keyboard-badge">Keyboard</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Production-Ready Output -->
+                    <div class="feature-section">
+                        <div class="feature-header">
+                            <div class="feature-icon">
+                                <i data-lucide="rocket"></i>
+                            </div>
+                            <h3>Production-Ready Output</h3>
+                        </div>
+                        <div class="feature-content">
+                            <p class="feature-description">Deploy-ready applications with performance optimization and comprehensive documentation.</p>
+                            <ul class="feature-list">
+                                <li><span class="feature-highlight">Optimized</span> performance and loading</li>
+                                <li><span class="feature-highlight">SEO-ready</span> meta tags and structure</li>
+                                <li><span class="feature-highlight">Cross-browser</span> compatibility</li>
+                                <li><span class="feature-highlight">Documentation</span> and deployment guides</li>
+                                <li><span class="feature-highlight">Modular</span> code structure</li>
+                            </ul>
+                            <div class="production-metrics">
+                                <div class="metric">
+                                    <i data-lucide="gauge"></i>
+                                    <span>Performance Optimized</span>
+                                </div>
+                                <div class="metric">
+                                    <i data-lucide="shield-check"></i>
+                                    <span>Security Best Practices</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Privacy & Security -->
+                    <div class="feature-section">
+                        <div class="feature-header">
+                            <div class="feature-icon">
+                                <i data-lucide="shield"></i>
+                            </div>
+                            <h3>Privacy-First Design</h3>
+                        </div>
+                        <div class="feature-content">
+                            <p class="feature-description">Your data stays secure with client-side processing and optional cloud integration.</p>
+                            <ul class="feature-list">
+                                <li><span class="feature-highlight">100%</span> client-side processing</li>
+                                <li><span class="feature-highlight">No data</span> leaves your device</li>
+                                <li><span class="feature-highlight">Optional</span> OpenAI API integration</li>
+                                <li><span class="feature-highlight">Encrypted</span> local storage</li>
+                                <li><span class="feature-highlight">Privacy</span> controls and transparency</li>
+                            </ul>
+                            <div class="privacy-indicators">
+                                <div class="indicator secure">
+                                    <i data-lucide="lock"></i>
+                                    <span>Secure</span>
+                                </div>
+                                <div class="indicator private">
+                                    <i data-lucide="eye-off"></i>
+                                    <span>Private</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-footer-content">
+                    <p class="footer-text">Ready to transform your PRDs into professional web applications?</p>
+                    <button class="btn btn-primary btn-large" onclick="document.getElementById('features-modal').classList.remove('active')">
+                        <i data-lucide="arrow-right"></i>
+                        Get Started
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Modal -->
+    <div class="modal modal-large" id="how-it-works-modal" role="dialog" aria-labelledby="how-it-works-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title-section">
+                    <div class="modal-icon">
+                        <i data-lucide="play-circle"></i>
+                    </div>
+                    <div class="modal-title-content">
+                        <h2 id="how-it-works-title">How OneShot AI Works</h2>
+                        <p class="modal-subtitle">From PRD to production-ready web application in 6 stages</p>
+                    </div>
+                </div>
+                <button class="modal-close" aria-label="Close how it works modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="workflow-container">
+                    <!-- Workflow Overview -->
+                    <div class="workflow-overview">
+                        <h3>Complete Workflow Overview</h3>
+                        <p>OneShot AI transforms your Product Requirements Document into a fully functional web application through our advanced 6-stage generation process.</p>
+                        <div class="workflow-timeline">
+                            <div class="timeline-step active">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Upload PRD</h4>
+                                    <p>Start with your requirements</p>
+                                </div>
+                            </div>
+                            <div class="timeline-connector"></div>
+                            <div class="timeline-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>6-Stage Generation</h4>
+                                    <p>AI processes your requirements</p>
+                                </div>
+                            </div>
+                            <div class="timeline-connector"></div>
+                            <div class="timeline-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Live Preview</h4>
+                                    <p>See your app come to life</p>
+                                </div>
+                            </div>
+                            <div class="timeline-connector"></div>
+                            <div class="timeline-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Download</h4>
+                                    <p>Get production-ready code</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Steps -->
+                    <div class="workflow-steps">
+                        <!-- Step 1: PRD Upload -->
+                        <div class="workflow-step">
+                            <div class="step-header">
+                                <div class="step-icon">
+                                    <i data-lucide="upload"></i>
+                                </div>
+                                <div class="step-info">
+                                    <h3>Step 1: Upload Your PRD</h3>
+                                    <p class="step-subtitle">Start with your Product Requirements Document</p>
+                                </div>
+                            </div>
+                            <div class="step-details">
+                                <div class="step-description">
+                                    <p>Upload your PRD in Markdown format or paste it directly. OneShot AI supports comprehensive requirement documents with:</p>
+                                    <ul>
+                                        <li><strong>Feature specifications</strong> - Detailed functionality requirements</li>
+                                        <li><strong>UI/UX guidelines</strong> - Design preferences and user experience flows</li>
+                                        <li><strong>Technical constraints</strong> - Platform requirements and limitations</li>
+                                        <li><strong>Business logic</strong> - Rules and workflows for your application</li>
+                                    </ul>
+                                </div>
+                                <div class="step-visual">
+                                    <div class="upload-demo">
+                                        <div class="demo-file">
+                                            <i data-lucide="file-text"></i>
+                                            <span>requirements.md</span>
+                                        </div>
+                                        <div class="demo-arrow">→</div>
+                                        <div class="demo-parser">
+                                            <i data-lucide="cpu"></i>
+                                            <span>AI Parser</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: 6-Stage Generation -->
+                        <div class="workflow-step">
+                            <div class="step-header">
+                                <div class="step-icon">
+                                    <i data-lucide="layers"></i>
+                                </div>
+                                <div class="step-info">
+                                    <h3>Step 2: V2 6-Stage Generation Process</h3>
+                                    <p class="step-subtitle">Advanced AI transforms your requirements into code</p>
+                                </div>
+                            </div>
+                            <div class="step-details">
+                                <div class="generation-stages">
+                                    <div class="stage">
+                                        <div class="stage-number">1</div>
+                                        <div class="stage-content">
+                                            <h4>JavaScript Generation</h4>
+                                            <p>Creates interactive functionality with professional UX patterns, loading states, and accessibility features.</p>
+                                            <div class="stage-features">
+                                                <span class="feature-tag">Event Handling</span>
+                                                <span class="feature-tag">API Integration</span>
+                                                <span class="feature-tag">Form Validation</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="stage">
+                                        <div class="stage-number">2</div>
+                                        <div class="stage-content">
+                                            <h4>HTML Structure</h4>
+                                            <p>Builds semantic HTML with SEO optimization, meta tags, and accessibility attributes.</p>
+                                            <div class="stage-features">
+                                                <span class="feature-tag">Semantic HTML</span>
+                                                <span class="feature-tag">SEO Meta Tags</span>
+                                                <span class="feature-tag">ARIA Labels</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="stage">
+                                        <div class="stage-number">3</div>
+                                        <div class="stage-content">
+                                            <h4>CSS Styling</h4>
+                                            <p>Applies professional design system with 22+ semantic colors, glass morphism, and responsive design.</p>
+                                            <div class="stage-features">
+                                                <span class="feature-tag">Design System</span>
+                                                <span class="feature-tag">Glass Morphism</span>
+                                                <span class="feature-tag">Responsive</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="stage">
+                                        <div class="stage-number">4</div>
+                                        <div class="stage-content">
+                                            <h4>Validation</h4>
+                                            <p>Comprehensive quality assurance including accessibility audit and cross-browser compatibility.</p>
+                                            <div class="stage-features">
+                                                <span class="feature-tag">WCAG 2.1</span>
+                                                <span class="feature-tag">Cross-browser</span>
+                                                <span class="feature-tag">Performance</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="stage">
+                                        <div class="stage-number">5</div>
+                                        <div class="stage-content">
+                                            <h4>Quality Enhancement</h4>
+                                            <p>Adds professional polish, micro-interactions, and advanced UX patterns.</p>
+                                            <div class="stage-features">
+                                                <span class="feature-tag">Micro-interactions</span>
+                                                <span class="feature-tag">Loading States</span>
+                                                <span class="feature-tag">Error Handling</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="stage">
+                                        <div class="stage-number">6</div>
+                                        <div class="stage-content">
+                                            <h4>Production Optimization</h4>
+                                            <p>Final optimizations for deployment including documentation and performance tuning.</p>
+                                            <div class="stage-features">
+                                                <span class="feature-tag">Documentation</span>
+                                                <span class="feature-tag">Optimization</span>
+                                                <span class="feature-tag">Deploy-ready</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-footer-content">
+                    <p class="footer-text">Ready to see OneShot AI in action?</p>
+                    <button class="btn btn-primary btn-large" onclick="document.getElementById('how-it-works-modal').classList.remove('active')">
+                        <i data-lucide="upload"></i>
+                        Try It Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Modal -->
+    <div class="modal modal-large" id="how-it-works-modal" role="dialog" aria-labelledby="how-it-works-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title-section">
+                    <div class="modal-icon">
+                        <i data-lucide="play-circle"></i>
+                    </div>
+                    <div class="modal-title-content">
+                        <h2 id="how-it-works-title">How OneShot AI Works</h2>
+                        <p class="modal-subtitle">From PRD to production-ready web application in 6 stages</p>
+                    </div>
+                </div>
+                <button class="modal-close" aria-label="Close how it works modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="workflow-container">
+                    <!-- Workflow Overview -->
+                    <div class="workflow-overview">
+                        <h3>Complete Workflow Overview</h3>
+                        <p>OneShot AI transforms your Product Requirements Document into a fully functional web application through our advanced 6-stage generation process.</p>
+                        <div class="workflow-timeline">
+                            <div class="timeline-step active">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Upload PRD</h4>
+                                    <p>Start with your requirements</p>
+                                </div>
+                            </div>
+                            <div class="timeline-connector"></div>
+                            <div class="timeline-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>6-Stage Generation</h4>
+                                    <p>AI processes your requirements</p>
+                                </div>
+                            </div>
+                            <div class="timeline-connector"></div>
+                            <div class="timeline-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Live Preview</h4>
+                                    <p>See your app come to life</p>
+                                </div>
+                            </div>
+                            <div class="timeline-connector"></div>
+                            <div class="timeline-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Download</h4>
+                                    <p>Get production-ready code</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Steps -->
+                    <div class="workflow-steps">
+                        <!-- Step 1: PRD Upload -->
+                        <div class="workflow-step">
+                            <div class="step-header">
+                                <div class="step-icon">
+                                    <i data-lucide="upload"></i>
+                                </div>
+                                <div class="step-info">
+                                    <h3>Step 1: Upload Your PRD</h3>
+                                    <p class="step-subtitle">Start with your Product Requirements Document</p>
+                                </div>
+                            </div>
+                            <div class="step-details">
+                                <div class="step-description">
+                                    <p>Upload your PRD in Markdown format or paste it directly. OneShot AI supports comprehensive requirement documents with:</p>
+                                    <ul>
+                                        <li><strong>Feature specifications</strong> - Detailed functionality requirements</li>
+                                        <li><strong>UI/UX guidelines</strong> - Design preferences and user experience flows</li>
+                                        <li><strong>Technical constraints</strong> - Platform requirements and limitations</li>
+                                        <li><strong>Business logic</strong> - Rules and workflows for your application</li>
+                                    </ul>
+                                </div>
+                                <div class="step-visual">
+                                    <div class="upload-demo">
+                                        <div class="demo-file">
+                                            <i data-lucide="file-text"></i>
+                                            <span>requirements.md</span>
+                                        </div>
+                                        <div class="demo-arrow">→</div>
+                                        <div class="demo-parser">
+                                            <i data-lucide="cpu"></i>
+                                            <span>AI Parser</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: 6-Stage Generation -->
+                        <div class="workflow-step">
+                            <div class="step-header">
+                                <div class="step-icon">
+                                    <i data-lucide="layers"></i>
+                                </div>
+                                <div class="step-info">
+                                    <h3>Step 2: V2 6-Stage Generation Process</h3>
+                                    <p class="step-subtitle">Advanced AI transforms your requirements into code</p>
+                                </div>
+                            </div>
+                            <div class="step-details">
+                                <div class="generation-stages">
+                                    <div class="stage">
+                                        <div class="stage-number">1</div>
+                                        <div class="stage-content">
+                                            <h4>JavaScript Generation</h4>
+                                            <p>Creates interactive functionality with professional UX patterns, loading states, and accessibility features.</p>
+                                            <div class="stage-features">
+                                                <span class="feature-tag">Event Handling</span>
+                                                <span class="feature-tag">API Integration</span>
+                                                <span class="feature-tag">Form Validation</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="stage">
+                                        <div class="stage-number">2</div>
+                                        <div class="stage-content">
+                                            <h4>HTML Structure</h4>
+                                            <p>Builds semantic HTML with SEO optimization, meta tags, and accessibility attributes.</p>
+                                            <div class="stage-features">
+                                                <span class="feature-tag">Semantic HTML</span>
+                                                <span class="feature-tag">SEO Meta Tags</span>
+                                                <span class="feature-tag">ARIA Labels</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="stage">
+                                        <div class="stage-number">3</div>
+                                        <div class="stage-content">
+                                            <h4>CSS Styling</h4>
+                                            <p>Applies professional design system with 22+ semantic colors, glass morphism, and responsive design.</p>
+                                            <div class="stage-features">
+                                                <span class="feature-tag">Design System</span>
+                                                <span class="feature-tag">Glass Morphism</span>
+                                                <span class="feature-tag">Responsive</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="stage">
+                                        <div class="stage-number">4</div>
+                                        <div class="stage-content">
+                                            <h4>Validation</h4>
+                                            <p>Comprehensive quality assurance including accessibility audit and cross-browser compatibility.</p>
+                                            <div class="stage-features">
+                                                <span class="feature-tag">WCAG 2.1</span>
+                                                <span class="feature-tag">Cross-browser</span>
+                                                <span class="feature-tag">Performance</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="stage">
+                                        <div class="stage-number">5</div>
+                                        <div class="stage-content">
+                                            <h4>Quality Enhancement</h4>
+                                            <p>Adds professional polish, micro-interactions, and advanced UX patterns.</p>
+                                            <div class="stage-features">
+                                                <span class="feature-tag">Micro-interactions</span>
+                                                <span class="feature-tag">Loading States</span>
+                                                <span class="feature-tag">Error Handling</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="stage">
+                                        <div class="stage-number">6</div>
+                                        <div class="stage-content">
+                                            <h4>Production Optimization</h4>
+                                            <p>Final optimizations for deployment including documentation and performance tuning.</p>
+                                            <div class="stage-features">
+                                                <span class="feature-tag">Documentation</span>
+                                                <span class="feature-tag">Optimization</span>
+                                                <span class="feature-tag">Deploy-ready</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Live Preview -->
+                        <div class="workflow-step">
+                            <div class="step-header">
+                                <div class="step-icon">
+                                    <i data-lucide="monitor"></i>
+                                </div>
+                                <div class="step-info">
+                                    <h3>Step 3: Live Preview & Testing</h3>
+                                    <p class="step-subtitle">See your application in action with real-time preview</p>
+                                </div>
+                            </div>
+                            <div class="step-details">
+                                <div class="step-description">
+                                    <p>Experience your application immediately with our enhanced live preview system:</p>
+                                    <ul>
+                                        <li><strong>Real-time rendering</strong> - See changes as they happen during generation</li>
+                                        <li><strong>Device testing</strong> - Preview on desktop, tablet, and mobile viewports</li>
+                                        <li><strong>Interactive testing</strong> - Click buttons, fill forms, test functionality</li>
+                                        <li><strong>Responsive validation</strong> - Ensure your app works on all screen sizes</li>
+                                    </ul>
+                                </div>
+                                <div class="step-visual">
+                                    <div class="preview-showcase">
+                                        <div class="device-preview desktop">
+                                            <div class="device-screen">Desktop View</div>
+                                        </div>
+                                        <div class="device-preview tablet">
+                                            <div class="device-screen">Tablet View</div>
+                                        </div>
+                                        <div class="device-preview mobile">
+                                            <div class="device-screen">Mobile View</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Download -->
+                        <div class="workflow-step">
+                            <div class="step-header">
+                                <div class="step-icon">
+                                    <i data-lucide="download"></i>
+                                </div>
+                                <div class="step-info">
+                                    <h3>Step 4: Download Production-Ready Code</h3>
+                                    <p class="step-subtitle">Get your complete web application ready for deployment</p>
+                                </div>
+                            </div>
+                            <div class="step-details">
+                                <div class="step-description">
+                                    <p>Download a complete, production-ready web application package including:</p>
+                                    <ul>
+                                        <li><strong>Source code</strong> - Clean, well-structured HTML, CSS, and JavaScript</li>
+                                        <li><strong>Documentation</strong> - README, deployment guides, and code comments</li>
+                                        <li><strong>Assets</strong> - Optimized images, fonts, and other resources</li>
+                                        <li><strong>Configuration</strong> - Build scripts and deployment configurations</li>
+                                    </ul>
+                                </div>
+                                <div class="step-visual">
+                                    <div class="download-package">
+                                        <div class="package-icon">
+                                            <i data-lucide="package"></i>
+                                        </div>
+                                        <div class="package-info">
+                                            <h4>my-app.zip</h4>
+                                            <p>Production-ready package</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-footer-content">
+                    <p class="footer-text">Ready to see OneShot AI in action?</p>
+                    <button class="btn btn-primary btn-large" onclick="document.getElementById('how-it-works-modal').classList.remove('active')">
+                        <i data-lucide="upload"></i>
+                        Try It Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Code Editor Modal -->
+    <div class="modal modal-large" id="code-editor-modal" role="dialog" aria-labelledby="editor-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="editor-title">Code Editor</h2>
+                <div class="editor-actions">
+                    <button class="btn btn-sm btn-secondary" id="save-code-btn">
+                        <i data-lucide="save"></i>
+                        Save
+                    </button>
+                    <button class="modal-close" aria-label="Close editor">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="code-editor" id="code-editor">
+                    <!-- Code editor will be initialized here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- File Viewer Modal -->
+    <div class="modal modal-large" id="file-viewer-modal" role="dialog" aria-labelledby="file-viewer-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="file-viewer-title">File Viewer</h2>
+                <div class="file-viewer-controls">
+                    <button class="btn btn-secondary" id="download-current-file-btn">
+                        <i data-lucide="download"></i>
+                        Download
+                    </button>
+                    <button class="modal-close" aria-label="Close file viewer">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="file-viewer-container">
+                    <div class="file-viewer-sidebar">
+                        <h3>Project Files</h3>
+                        <div id="file-viewer-tree" class="file-viewer-tree">
+                            <!-- File tree will be populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div class="file-viewer-content">
+                        <div class="file-viewer-header">
+                            <div class="file-viewer-breadcrumb">
+                                <i data-lucide="file" id="file-viewer-icon"></i>
+                                <span id="file-viewer-filename">Select a file to view</span>
+                            </div>
+                            <div class="file-viewer-info">
+                                <span id="file-viewer-size"></span>
+                                <span id="file-viewer-type"></span>
+                            </div>
+                        </div>
+                        <div class="file-viewer-body">
+                            <div id="file-viewer-loading" class="file-viewer-loading" style="display: none;">
+                                <i data-lucide="loader-2"></i>
+                                <span>Loading file...</span>
+                            </div>
+                            <div id="file-viewer-content" class="file-viewer-code">
+                                <div class="file-viewer-placeholder">
+                                    <i data-lucide="file-text"></i>
+                                    <h3>Select a file to view its contents</h3>
+                                    <p>Choose a file from the sidebar to view it with syntax highlighting</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="spinner"></div>
+            <p id="loading-message">Loading...</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true">
+        <!-- Toast notifications will be populated by JavaScript -->
+    </div>
+
+    <!-- Generation Overlay -->
+    <div class="generation-overlay" id="generation-overlay">
+        <div class="generation-container">
+            <div class="generation-header">
+                <h1 class="generation-title">Creating Your Application</h1>
+                <p class="generation-subtitle">Watch as your PRD transforms into a working web application</p>
+            </div>
+
+            <div class="generation-display">
+                <div class="generation-steps-timeline">
+                    <div class="steps-timeline-header">
+                        <i data-lucide="list-checks"></i>
+                        <span>Generation Steps</span>
+                    </div>
+                    <div class="generation-steps" id="generation-steps">
+                        <!-- Steps will be added dynamically -->
+                    </div>
+                </div>
+
+                <div class="generation-file-tree">
+                    <div class="file-tree-header">
+                        <i data-lucide="folder"></i>
+                        <span>Project Files</span>
+                    </div>
+                    <div class="generation-files" id="generation-files">
+                        <!-- Files will be added dynamically -->
+                    </div>
+                </div>
+
+                <div class="generation-preview">
+                    <div class="preview-header">
+                        <i data-lucide="monitor"></i>
+                        <span>Live Preview</span>
+                    </div>
+                    <div class="preview-window">
+                        <div class="preview-loading" id="preview-loading"></div>
+                        <iframe class="preview-iframe" id="generation-preview-iframe" src="about:blank"></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <div class="generation-progress">
+                <div class="progress-text" id="progress-text">Initializing generation process...</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="generation-success" id="generation-success">
+                <div class="generation-success-content">
+                    <div class="success-icon">
+                        <i data-lucide="check"></i>
+                    </div>
+                    <h2 class="success-title">Application Generated Successfully!</h2>
+                    <p class="success-subtitle">Your PRD has been transformed into a fully functional web application</p>
+                    <div class="success-actions">
+                        <button class="success-btn primary" id="view-application-btn">View Application</button>
+                        <button class="success-btn secondary" id="download-project-btn-success">Download Project</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="js/generation-experience.js"></script>
+    <script type="module" src="js/app.js"></script>
+    <script nomodule>
+        alert('This application requires a modern browser that supports ES6 modules.');
+    </script>
+
+    <!-- Initialize Icons -->
+    <script>
+        // Initialize Lucide icons when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+        });
+    </script>
+</body>
+</html>

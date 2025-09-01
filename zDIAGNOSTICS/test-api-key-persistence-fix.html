@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Key Persistence Fix Test - OneShot AI</title>
+    <style>
+        body {
+            padding: 2rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+        }
+        .btn:hover { background: #2563eb; }
+        .btn.success { background: #10b981; }
+        .btn.danger { background: #ef4444; }
+        
+        .test-results {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+        
+        .test-pass { color: #059669; font-weight: bold; }
+        .test-fail { color: #dc2626; font-weight: bold; }
+        .test-info { color: #3b82f6; font-weight: bold; }
+        
+        .fix-summary {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        
+        .console-output {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        
+        .api-key-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 API Key Persistence Fix Test - OneShot AI</h1>
+        <p>This test verifies that the API key persistence fixes are working correctly.</p>
+
+        <div class="fix-summary">
+            <h3>🔧 Fixes Applied</h3>
+            <ul>
+                <li><strong>Settings Modal Fix:</strong> Now shows current API key status and preview</li>
+                <li><strong>Enhanced Logging:</strong> Added comprehensive logging throughout the persistence flow</li>
+                <li><strong>Verification Steps:</strong> Added verification after saving to ensure keys are stored correctly</li>
+                <li><strong>Better Error Handling:</strong> Improved error messages and debugging information</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h2>🧪 Complete Persistence Test</h2>
+            <p>Test the complete API key persistence flow from save to retrieval:</p>
+            
+            <div>
+                <label for="test-api-key">Test API Key:</label>
+                <input type="password" id="test-api-key" class="api-key-input" placeholder="sk-test123456789..." value="sk-test123456789abcdef">
+            </div>
+            
+            <button class="btn success" onclick="testCompletePersistence()">Test Complete Persistence Flow</button>
+            <button class="btn" onclick="testAppInitialization()">Test App Initialization</button>
+            <button class="btn danger" onclick="simulatePageReload()">Simulate Page Reload</button>
+            
+            <div id="persistence-results" class="test-results">
+                <p>Ready to test API key persistence...</p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🔄 Settings Modal Test</h2>
+            <p>Test the enhanced settings modal functionality:</p>
+            
+            <button class="btn" onclick="testSettingsModal()">Test Settings Modal</button>
+            <button class="btn" onclick="testSettingsSave()">Test Settings Save</button>
+            <button class="btn success" onclick="openMainApp()">Open Main App</button>
+            
+            <div id="settings-results" class="test-results">
+                <p>Ready to test settings modal...</p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>📊 Persistence Status</h2>
+            <p>Current API key persistence status:</p>
+            
+            <button class="btn" onclick="checkPersistenceStatus()">Check Current Status</button>
+            <button class="btn danger" onclick="clearAllData()">Clear All Data</button>
+            
+            <div id="status-results" class="test-results">
+                <p>Click "Check Current Status" to see persistence state...</p>
+            </div>
+        </div>
+
+        <h3>Debug Console:</h3>
+        <div id="console-output" class="console-output">API key persistence fix test console ready...
+🔐 Look for detailed logging messages</div>
+    </div>
+
+    <script type="module">
+        // Capture console output
+        const consoleOutput = document.getElementById('console-output');
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        function addToConsole(type, ...args) {
+            const timestamp = new Date().toLocaleTimeString();
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            
+            const color = type === 'error' ? 'color: #ef4444; font-weight: bold;' : 
+                         type === 'warn' ? 'color: #f59e0b;' : 'color: #f9fafb;';
+            
+            consoleOutput.innerHTML += `<span style="${color}">[${timestamp}] ${type.toUpperCase()}: ${message}</span>\n`;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+        
+        console.log = (...args) => {
+            originalConsoleLog(...args);
+            addToConsole('log', ...args);
+        };
+        
+        console.error = (...args) => {
+            originalConsoleError(...args);
+            addToConsole('error', ...args);
+        };
+        
+        console.warn = (...args) => {
+            originalConsoleWarn(...args);
+            addToConsole('warn', ...args);
+        };
+
+        // Import modules
+        let aiIntegration, storage, STORAGE_KEYS;
+        
+        try {
+            const aiModule = await import('./js/modules/aiIntegration.js');
+            aiIntegration = new aiModule.default();
+            
+            const storageModule = await import('./js/utils/storage.js');
+            storage = new storageModule.default();
+            
+            const constantsModule = await import('./js/utils/constants.js');
+            STORAGE_KEYS = constantsModule.STORAGE_KEYS;
+            
+            console.log('✅ Modules loaded successfully');
+        } catch (error) {
+            console.error('❌ Failed to load modules:', error);
+        }
+
+        // Test functions
+        window.testCompletePersistence = async function() {
+            console.log('🔐 Testing complete API key persistence flow...');
+            
+            const resultsDiv = document.getElementById('persistence-results');
+            const testApiKey = document.getElementById('test-api-key').value;
+            
+            if (!testApiKey) {
+                resultsDiv.innerHTML = '<p class="test-fail">❌ Please enter a test API key</p>';
+                return;
+            }
+            
+            resultsDiv.innerHTML = '<p class="test-info">🔄 Testing complete persistence flow...</p>';
+            
+            try {
+                let html = '<h4>Complete Persistence Test Results:</h4>';
+                
+                // Step 1: Save API key using aiIntegration.setApiKey()
+                console.log('Step 1: Saving API key using aiIntegration.setApiKey()...');
+                await aiIntegration.setApiKey(testApiKey);
+                html += '<p class="test-pass">✅ Step 1: API key saved using aiIntegration.setApiKey()</p>';
+                
+                // Step 2: Check if it's in memory
+                console.log('Step 2: Checking if API key is in memory...');
+                const hasApiKey = aiIntegration.hasApiKey();
+                const memoryKey = aiIntegration.getApiKey();
+                html += `<p class="test-${hasApiKey ? 'pass' : 'fail'}">${hasApiKey ? '✅' : '❌'} Step 2: API key in memory - ${hasApiKey ? 'Yes' : 'No'}</p>`;
+                
+                // Step 3: Check if it's in localStorage
+                console.log('Step 3: Checking if API key is in localStorage...');
+                const storedValue = localStorage.getItem(STORAGE_KEYS.API_KEY);
+                html += `<p class="test-${storedValue ? 'pass' : 'fail'}">${storedValue ? '✅' : '❌'} Step 3: API key in localStorage - ${storedValue ? 'Yes' : 'No'}</p>`;
+                
+                // Step 4: Retrieve using storage.getApiKey()
+                console.log('Step 4: Retrieving API key using storage.getApiKey()...');
+                const retrievedKey = await storage.getApiKey();
+                const keysMatch = retrievedKey === testApiKey;
+                html += `<p class="test-${keysMatch ? 'pass' : 'fail'}">${keysMatch ? '✅' : '❌'} Step 4: Retrieved key matches original - ${keysMatch ? 'Yes' : 'No'}</p>`;
+                
+                // Step 5: Simulate app restart
+                console.log('Step 5: Simulating app restart...');
+                const newAiIntegration = new (await import('./js/modules/aiIntegration.js')).default();
+                await newAiIntegration.init();
+                const restartHasKey = newAiIntegration.hasApiKey();
+                const restartKey = newAiIntegration.getApiKey();
+                const restartKeysMatch = restartKey === testApiKey;
+                html += `<p class="test-${restartKeysMatch ? 'pass' : 'fail'}">${restartKeysMatch ? '✅' : '❌'} Step 5: API key loaded after restart - ${restartKeysMatch ? 'Yes' : 'No'}</p>`;
+                
+                // Summary
+                const allPassed = hasApiKey && storedValue && keysMatch && restartKeysMatch;
+                html += `<h4>Summary:</h4>`;
+                html += `<p class="test-${allPassed ? 'pass' : 'fail'}"><strong>${allPassed ? '🎉 All tests PASSED! API key persistence is working correctly.' : '❌ Some tests FAILED. Check console for details.'}</strong></p>`;
+                
+                resultsDiv.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Complete persistence test failed:', error);
+                resultsDiv.innerHTML = `
+                    <p class="test-fail">❌ Complete persistence test failed:</p>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        };
+
+        window.testAppInitialization = async function() {
+            console.log('🚀 Testing app initialization with API key loading...');
+            
+            const resultsDiv = document.getElementById('persistence-results');
+            resultsDiv.innerHTML = '<p class="test-info">🔄 Testing app initialization...</p>';
+            
+            try {
+                // Create fresh aiIntegration instance
+                const freshAI = new (await import('./js/modules/aiIntegration.js')).default();
+                
+                // Test initialization
+                await freshAI.init();
+                
+                const hasApiKey = freshAI.hasApiKey();
+                const apiKey = freshAI.getApiKey();
+                
+                let html = '<h4>App Initialization Test Results:</h4>';
+                html += `<p><strong>Initialization Status:</strong> ${freshAI.isInitialized ? '✅ Initialized' : '❌ Not Initialized'}</p>`;
+                html += `<p><strong>Has API Key:</strong> ${hasApiKey ? '✅ Yes' : '❌ No'}</p>`;
+                html += `<p><strong>API Key Length:</strong> ${apiKey ? apiKey.length + ' characters' : 'N/A'}</p>`;
+                html += `<p><strong>API Key Valid Format:</strong> ${apiKey && apiKey.startsWith('sk-') ? '✅ Yes' : '❌ No'}</p>`;
+                
+                if (hasApiKey && apiKey) {
+                    html += '<p class="test-pass"><strong>✅ App initialization successfully loaded API key!</strong></p>';
+                } else {
+                    html += '<p class="test-fail"><strong>❌ App initialization did not load API key</strong></p>';
+                }
+                
+                resultsDiv.innerHTML = html;
+                
+            } catch (error) {
+                console.error('App initialization test failed:', error);
+                resultsDiv.innerHTML = `
+                    <p class="test-fail">❌ App initialization test failed:</p>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        };
+
+        window.checkPersistenceStatus = async function() {
+            console.log('📊 Checking current persistence status...');
+            
+            const resultsDiv = document.getElementById('status-results');
+            
+            try {
+                // Check current aiIntegration status
+                const hasApiKey = aiIntegration.hasApiKey();
+                const currentKey = aiIntegration.getApiKey();
+                
+                // Check localStorage
+                const storedValue = localStorage.getItem(STORAGE_KEYS.API_KEY);
+                
+                // Check storage.getApiKey()
+                const retrievedKey = await storage.getApiKey();
+                
+                let html = '<h4>Current Persistence Status:</h4>';
+                html += `<p><strong>AIIntegration Has Key:</strong> ${hasApiKey ? '✅ Yes' : '❌ No'}</p>`;
+                html += `<p><strong>Current Key Length:</strong> ${currentKey ? currentKey.length + ' characters' : 'N/A'}</p>`;
+                html += `<p><strong>localStorage Has Data:</strong> ${storedValue ? '✅ Yes' : '❌ No'}</p>`;
+                html += `<p><strong>Storage Can Retrieve:</strong> ${retrievedKey ? '✅ Yes' : '❌ No'}</p>`;
+                html += `<p><strong>Keys Match:</strong> ${currentKey && retrievedKey && currentKey === retrievedKey ? '✅ Yes' : '❌ No'}</p>`;
+                
+                const isWorking = hasApiKey && storedValue && retrievedKey && (currentKey === retrievedKey);
+                html += `<h4>Overall Status:</h4>`;
+                html += `<p class="test-${isWorking ? 'pass' : 'fail'}"><strong>${isWorking ? '✅ API key persistence is WORKING correctly' : '❌ API key persistence has ISSUES'}</strong></p>`;
+                
+                resultsDiv.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Status check failed:', error);
+                resultsDiv.innerHTML = `
+                    <p class="test-fail">❌ Status check failed:</p>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        };
+
+        window.simulatePageReload = function() {
+            console.log('🔄 Simulating page reload...');
+            location.reload();
+        };
+
+        window.clearAllData = function() {
+            console.log('🗑️ Clearing all data...');
+            localStorage.clear();
+            location.reload();
+        };
+
+        window.openMainApp = function() {
+            console.log('🚀 Opening main OneShot AI application...');
+            window.open('./index.html', '_blank');
+        };
+
+        // Initialize
+        window.addEventListener('load', () => {
+            console.log('🔐 API Key Persistence Fix Test loaded');
+            console.log('🎯 Ready to test enhanced API key persistence');
+            
+            // Auto-check status on load
+            setTimeout(() => {
+                if (typeof checkPersistenceStatus === 'function') {
+                    checkPersistenceStatus();
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

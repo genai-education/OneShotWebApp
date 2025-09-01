@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Parameter Fix Test - OneShot AI</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <style>
+        body {
+            padding: 2rem;
+            background: var(--color-gray-50);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+        }
+        .test-result {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            display: none;
+        }
+        .test-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+        .test-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+        .test-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .btn:hover {
+            background: #2563eb;
+        }
+        .btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        .model-config {
+            background: #f3f4f6;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+        .config-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        .config-item:last-child {
+            margin-bottom: 0;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+        .status-success { background: #10b981; }
+        .status-error { background: #ef4444; }
+        .status-warning { background: #f59e0b; }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔧 Temperature Parameter Fix Test</h1>
+        <p>This test verifies that the OpenAI API temperature parameter compatibility issue has been resolved.</p>
+
+        <div class="test-section">
+            <h2>Model Configuration Test</h2>
+            <p>Testing model-specific parameter handling for different AI models.</p>
+            
+            <button class="btn" onclick="testModelConfigurations()">Test Model Configurations</button>
+            <div id="model-config-result" class="test-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>GPT-5 Parameter Compatibility</h2>
+            <p>Testing GPT-5 with restricted parameter support (temperature should default to 1).</p>
+            
+            <button class="btn" onclick="testGPT5Parameters()">Test GPT-5 Parameters</button>
+            <div id="gpt5-result" class="test-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Parameter Fallback Test</h2>
+            <p>Testing automatic fallback when unsupported parameters are detected.</p>
+            
+            <button class="btn" onclick="testParameterFallback()">Test Parameter Fallback</button>
+            <div id="fallback-result" class="test-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>API Request Simulation</h2>
+            <p>Simulate the actual API request that was failing before the fix.</p>
+            
+            <div style="margin-bottom: 1rem;">
+                <label for="api-key-input">OpenAI API Key (optional for structure test):</label><br>
+                <input type="password" id="api-key-input" placeholder="sk-..." style="width: 100%; padding: 0.5rem; margin-top: 0.5rem; border: 1px solid #d1d5db; border-radius: 0.25rem;">
+            </div>
+            
+            <button class="btn" onclick="testActualAPIRequest()">Test Actual API Request</button>
+            <div id="api-result" class="test-result"></div>
+        </div>
+    </div>
+
+    <!-- Import modules -->
+    <script type="module">
+        import { AI_MODELS, API_CONFIG } from './js/utils/constants.js';
+        import AIIntegration from './js/modules/aiIntegration.js';
+
+        // Make modules available globally for testing
+        window.AI_MODELS = AI_MODELS;
+        window.API_CONFIG = API_CONFIG;
+        window.AIIntegration = AIIntegration;
+        window.aiIntegration = new AIIntegration();
+
+        console.log('Test modules loaded successfully');
+        console.log('Available models:', Object.keys(AI_MODELS));
+    </script>
+
+    <script>
+        function showResult(elementId, content, type = 'success') {
+            const element = document.getElementById(elementId);
+            element.className = `test-result test-${type}`;
+            element.innerHTML = content;
+            element.style.display = 'block';
+        }
+
+        function testModelConfigurations() {
+            const resultDiv = document.getElementById('model-config-result');
+            
+            try {
+                let html = '<h3>Model Configuration Analysis:</h3>';
+                
+                Object.values(window.AI_MODELS).forEach(model => {
+                    const config = window.aiIntegration.getModelConfig(model.id);
+                    
+                    html += `
+                        <div class="model-config">
+                            <h4>${model.name} (${model.id})</h4>
+                            <div class="config-item">
+                                <span>Custom Temperature:</span>
+                                <span>
+                                    <span class="status-indicator ${config.supportsCustomTemperature ? 'status-success' : 'status-error'}"></span>
+                                    ${config.supportsCustomTemperature ? 'Supported' : 'Not Supported'}
+                                </span>
+                            </div>
+                            <div class="config-item">
+                                <span>Default Temperature:</span>
+                                <span>${config.defaultTemperature || 'API Default'}</span>
+                            </div>
+                            <div class="config-item">
+                                <span>Max Tokens:</span>
+                                <span>${config.maxTokens}</span>
+                            </div>
+                            <div class="config-item">
+                                <span>Custom Top-P:</span>
+                                <span>
+                                    <span class="status-indicator ${config.supportsCustomTopP ? 'status-success' : 'status-error'}"></span>
+                                    ${config.supportsCustomTopP ? 'Supported' : 'Not Supported'}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                showResult('model-config-result', html, 'success');
+                
+            } catch (error) {
+                showResult('model-config-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function testGPT5Parameters() {
+            const resultDiv = document.getElementById('gpt5-result');
+            
+            try {
+                const gpt5Config = window.aiIntegration.getModelConfig('gpt-5');
+                const options = { temperature: 0.7, model: 'gpt-5' };
+                const modelSpecificOptions = window.aiIntegration.buildModelSpecificOptions(gpt5Config, options);
+                
+                let html = '<h3>GPT-5 Parameter Processing:</h3>';
+                html += `<p><strong>Input Options:</strong> ${JSON.stringify(options, null, 2)}</p>`;
+                html += `<p><strong>Model-Specific Options:</strong> ${JSON.stringify(modelSpecificOptions, null, 2)}</p>`;
+                
+                if (modelSpecificOptions.temperature === 1 || modelSpecificOptions.temperature === undefined) {
+                    html += '<p>✅ <strong>SUCCESS:</strong> Temperature parameter correctly handled for GPT-5</p>';
+                    showResult('gpt5-result', html, 'success');
+                } else {
+                    html += '<p>⚠️ <strong>WARNING:</strong> Temperature parameter may still cause issues</p>';
+                    showResult('gpt5-result', html, 'warning');
+                }
+                
+            } catch (error) {
+                showResult('gpt5-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function testParameterFallback() {
+            const resultDiv = document.getElementById('fallback-result');
+            
+            try {
+                const gpt5Config = window.aiIntegration.getModelConfig('gpt-5');
+                
+                // Test normal options
+                const normalOptions = { temperature: 0.7, model: 'gpt-5' };
+                const normalResult = window.aiIntegration.buildModelSpecificOptions(gpt5Config, normalOptions);
+                
+                // Test fallback options
+                const fallbackOptions = { temperature: 0.7, model: 'gpt-5' };
+                const fallbackResult = window.aiIntegration.buildModelSpecificOptions(gpt5Config, fallbackOptions, true);
+                
+                let html = '<h3>Parameter Fallback Test:</h3>';
+                html += `<p><strong>Normal Processing:</strong></p>`;
+                html += `<pre>${JSON.stringify(normalResult, null, 2)}</pre>`;
+                html += `<p><strong>Fallback Processing (useDefaults=true):</strong></p>`;
+                html += `<pre>${JSON.stringify(fallbackResult, null, 2)}</pre>`;
+                
+                if (JSON.stringify(normalResult) !== JSON.stringify(fallbackResult)) {
+                    html += '<p>✅ <strong>SUCCESS:</strong> Fallback mechanism is working correctly</p>';
+                    showResult('fallback-result', html, 'success');
+                } else {
+                    html += '<p>⚠️ <strong>INFO:</strong> Normal and fallback processing produce same result</p>';
+                    showResult('fallback-result', html, 'warning');
+                }
+                
+            } catch (error) {
+                showResult('fallback-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function testActualAPIRequest() {
+            const resultDiv = document.getElementById('api-result');
+            const apiKeyInput = document.getElementById('api-key-input');
+            
+            try {
+                let html = '<h3>API Request Structure Test:</h3>';
+                
+                // Test the request structure without actually sending it
+                const testPrompt = "Test prompt for parameter validation";
+                const testOptions = { temperature: 0.7, model: 'gpt-5', maxTokens: 100 };
+                
+                const gpt5Config = window.aiIntegration.getModelConfig('gpt-5');
+                const processedOptions = window.aiIntegration.buildModelSpecificOptions(gpt5Config, testOptions);
+                
+                html += '<p><strong>Original Options:</strong></p>';
+                html += `<pre>${JSON.stringify(testOptions, null, 2)}</pre>`;
+                html += '<p><strong>Processed Options (what would be sent to API):</strong></p>';
+                html += `<pre>${JSON.stringify(processedOptions, null, 2)}</pre>`;
+                
+                // Check if the problematic temperature parameter is handled
+                if (processedOptions.temperature === undefined || processedOptions.temperature === 1) {
+                    html += '<p>✅ <strong>SUCCESS:</strong> Temperature parameter issue resolved!</p>';
+                    html += '<p>The API request will no longer include the problematic temperature=0.7 parameter for GPT-5.</p>';
+                    
+                    // If API key is provided, try an actual request
+                    if (apiKeyInput.value.trim()) {
+                        html += '<p>🔄 <strong>Testing actual API request...</strong></p>';
+                        showResult('api-result', html, 'success');
+                        
+                        try {
+                            // Set the API key temporarily
+                            await window.aiIntegration.setApiKey(apiKeyInput.value.trim());
+                            
+                            // Try a simple request
+                            const response = await window.aiIntegration.makeRequest('Say "Hello, the fix is working!"', {
+                                model: 'gpt-5',
+                                maxTokens: 20
+                            });
+                            
+                            html += `<p>✅ <strong>ACTUAL API SUCCESS:</strong> ${response}</p>`;
+                            showResult('api-result', html, 'success');
+                            
+                        } catch (apiError) {
+                            html += `<p>❌ <strong>API Error:</strong> ${apiError.message}</p>`;
+                            html += '<p>Note: This could be due to API key issues, not the temperature parameter fix.</p>';
+                            showResult('api-result', html, 'warning');
+                        }
+                    } else {
+                        showResult('api-result', html, 'success');
+                    }
+                } else {
+                    html += '<p>⚠️ <strong>WARNING:</strong> Temperature parameter may still cause issues</p>';
+                    showResult('api-result', html, 'warning');
+                }
+                
+            } catch (error) {
+                showResult('api-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-run model configuration test on page load
+        window.addEventListener('load', () => {
+            setTimeout(testModelConfigurations, 500);
+        });
+    </script>
+</body>
+</html>

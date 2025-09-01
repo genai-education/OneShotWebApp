@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Token Fix Test - OneShot AI</title>
+    <style>
+        body {
+            padding: 2rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+        }
+        .btn:hover { background: #2563eb; }
+        .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+        .btn.success { background: #10b981; }
+        .btn.danger { background: #ef4444; }
+        
+        .console-output {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        
+        .test-results {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+        
+        .test-pass { color: #059669; font-weight: bold; }
+        .test-fail { color: #dc2626; font-weight: bold; }
+        .test-info { color: #3b82f6; font-weight: bold; }
+        
+        .emergency-notice {
+            background: #fef2f2;
+            border: 2px solid #fecaca;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        
+        .fix-summary {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚨 Emergency Token Fix Test - OneShot AI</h1>
+        <p>This test verifies the emergency token allocation fixes that force higher token limits and add aggressive logging.</p>
+
+        <div class="emergency-notice">
+            <h3>🚨 Emergency Fixes Applied</h3>
+            <ul>
+                <li><strong>Forced High Token Limits:</strong> Minimum 8000 tokens, up to 12000 for long prompts</li>
+                <li><strong>Aggressive Logging:</strong> Using console.error() to force visibility of debug messages</li>
+                <li><strong>Fallback Mechanisms:</strong> Multiple layers of token allocation to prevent failures</li>
+                <li><strong>Parameter Tracking:</strong> Full pipeline logging from sequential generator to API request</li>
+            </ul>
+        </div>
+
+        <div class="fix-summary">
+            <h3>🔧 Expected Debug Messages</h3>
+            <p>You should now see these messages in the console (using console.error for visibility):</p>
+            <ul>
+                <li><code>🚨 EMERGENCY DEBUG: JavaScript prompt length: X characters</code></li>
+                <li><code>🚨 EMERGENCY DEBUG: Final max_completion_tokens: X</code></li>
+                <li><code>🚨 EMERGENCY DEBUG: generateCode called with options: {...}</code></li>
+                <li><code>🚨 EMERGENCY DEBUG: buildModelSpecificOptions final max_completion_tokens: X</code></li>
+                <li><code>🚨 EMERGENCY DEBUG: About to make API request with payload: {...}</code></li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h2>🧪 Emergency Token Test</h2>
+            <p><strong>⚠️ Warning:</strong> This will make actual API requests with forced high token limits.</p>
+            
+            <button class="btn success" onclick="testEmergencyTokenFix()">Test Emergency Token Fix</button>
+            <button class="btn" onclick="clearConsole()">Clear Console</button>
+            <button class="btn danger" onclick="forceRefresh()">Force Page Refresh</button>
+            
+            <div id="emergency-results" class="test-results">
+                <p>Ready to test emergency token fix...</p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>📊 Debug Information</h2>
+            <p>Current browser and module information:</p>
+            
+            <button class="btn" onclick="checkModuleStatus()">Check Module Status</button>
+            <button class="btn" onclick="checkBrowserCache()">Check Browser Cache</button>
+            
+            <div id="debug-info" class="test-results">
+                <p>Click a button to check debug information...</p>
+            </div>
+        </div>
+
+        <h3>Emergency Debug Console:</h3>
+        <div id="console-output" class="console-output">Emergency token fix test console ready...
+🚨 Look for EMERGENCY DEBUG messages in red (console.error)</div>
+    </div>
+
+    <script type="module">
+        // Capture ALL console output including errors
+        const consoleOutput = document.getElementById('console-output');
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        function addToConsole(type, ...args) {
+            const timestamp = new Date().toLocaleTimeString();
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            
+            const color = type === 'error' ? 'color: #ef4444; font-weight: bold;' : 
+                         type === 'warn' ? 'color: #f59e0b;' : 'color: #f9fafb;';
+            
+            consoleOutput.innerHTML += `<span style="${color}">[${timestamp}] ${type.toUpperCase()}: ${message}</span>\n`;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+        
+        console.log = (...args) => {
+            originalConsoleLog(...args);
+            addToConsole('log', ...args);
+        };
+        
+        console.error = (...args) => {
+            originalConsoleError(...args);
+            addToConsole('error', ...args);
+        };
+        
+        console.warn = (...args) => {
+            originalConsoleWarn(...args);
+            addToConsole('warn', ...args);
+        };
+
+        // Test functions
+        window.testEmergencyTokenFix = async function() {
+            console.error('🚨 STARTING EMERGENCY TOKEN FIX TEST');
+            
+            const resultsDiv = document.getElementById('emergency-results');
+            resultsDiv.innerHTML = '<p class="test-info">🔄 Testing emergency token fix...</p>';
+            
+            try {
+                // Use a minimal PRD to test
+                const minimalPrd = `# Simple Calculator
+## Features
+- Basic arithmetic operations
+- Clear button
+- Display screen
+## Requirements
+- Modern JavaScript
+- Error handling`;
+
+                console.error('🚨 TEST: About to import SequentialGenerator');
+                const { default: SequentialGenerator } = await import('./js/modules/sequentialGenerator.js');
+                
+                console.error('🚨 TEST: Creating SequentialGenerator instance');
+                const generator = new SequentialGenerator(minimalPrd, {
+                    onProgress: (message, percent) => {
+                        console.error(`🚨 TEST PROGRESS: ${message} (${percent}%)`);
+                    },
+                    onStageError: (stageName, error) => {
+                        console.error(`🚨 TEST STAGE ERROR: ${stageName}`, error);
+                    }
+                });
+                
+                console.error('🚨 TEST: About to execute Stage 1 JavaScript generation');
+                await generator.executeStage1_JavaScript();
+                
+                const jsContent = generator.generatedFiles['script.js'];
+                
+                if (jsContent && jsContent.length > 0) {
+                    resultsDiv.innerHTML = `
+                        <p class="test-pass">✅ Emergency token fix successful!</p>
+                        <p><strong>Generated Code Length:</strong> ${jsContent.length} characters</p>
+                        <p><strong>Check console for EMERGENCY DEBUG messages</strong></p>
+                    `;
+                    console.error('🚨 TEST SUCCESS: JavaScript generation completed');
+                } else {
+                    resultsDiv.innerHTML = '<p class="test-fail">❌ Emergency token fix failed - still no content generated</p>';
+                    console.error('🚨 TEST FAILURE: No content generated');
+                }
+                
+            } catch (error) {
+                console.error('🚨 TEST ERROR: Emergency token fix test failed:', error);
+                resultsDiv.innerHTML = `
+                    <p class="test-fail">❌ Emergency token fix test failed:</p>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                    <p><strong>Check console for EMERGENCY DEBUG messages to see where it failed</strong></p>
+                `;
+            }
+        };
+
+        window.clearConsole = function() {
+            consoleOutput.innerHTML = 'Console cleared...\n';
+        };
+
+        window.forceRefresh = function() {
+            console.error('🚨 FORCING PAGE REFRESH TO CLEAR CACHE');
+            location.reload(true);
+        };
+
+        window.checkModuleStatus = function() {
+            const debugDiv = document.getElementById('debug-info');
+            
+            let html = '<h4>Module Status Check:</h4>';
+            html += `<p><strong>User Agent:</strong> ${navigator.userAgent}</p>`;
+            html += `<p><strong>Current URL:</strong> ${window.location.href}</p>`;
+            html += `<p><strong>Module Support:</strong> ${typeof import === 'function' ? 'Supported' : 'Not Supported'}</p>`;
+            html += `<p><strong>Console Methods:</strong> log=${typeof console.log}, error=${typeof console.error}</p>`;
+            html += `<p><strong>Timestamp:</strong> ${new Date().toISOString()}</p>`;
+            
+            debugDiv.innerHTML = html;
+            console.error('🚨 MODULE STATUS CHECK COMPLETED');
+        };
+
+        window.checkBrowserCache = function() {
+            const debugDiv = document.getElementById('debug-info');
+            
+            let html = '<h4>Browser Cache Check:</h4>';
+            html += `<p><strong>Cache Control:</strong> Try Ctrl+F5 or Ctrl+Shift+R to force refresh</p>`;
+            html += `<p><strong>Developer Tools:</strong> Open F12 and check Network tab for 304 responses</p>`;
+            html += `<p><strong>Module Timestamp:</strong> ${Date.now()}</p>`;
+            html += `<p><strong>Recommendation:</strong> If debug messages still don't appear, the browser may be caching old files</p>`;
+            
+            debugDiv.innerHTML = html;
+            console.error('🚨 BROWSER CACHE CHECK COMPLETED');
+        };
+
+        // Initialize
+        window.addEventListener('load', () => {
+            console.error('🚨 EMERGENCY TOKEN FIX TEST PAGE LOADED');
+            console.error('🚨 Ready to test with forced high token limits and aggressive logging');
+        });
+    </script>
+</body>
+</html>

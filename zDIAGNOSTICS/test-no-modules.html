@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneShot AI - No Modules Test</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/responsive.css">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="container">
+                <nav class="nav" role="navigation">
+                    <div class="nav-brand">
+                        <h1>OneShot AI</h1>
+                        <span class="nav-tagline">PRD to Web App in One Shot</span>
+                    </div>
+                    <button class="nav-toggle" aria-label="Toggle navigation">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <ul class="nav-menu">
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#how-it-works">How It Works</a></li>
+                        <li><button class="btn btn-secondary" id="settings-btn">Settings</button></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h2>Transform Your PRDs into Working Web Applications</h2>
+                    <p>Upload your Product Requirements Document and watch as AI generates a complete, functional web application in minutes. 100% client-side processing ensures your data never leaves your device.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary btn-large" id="get-started-btn">
+                            <i data-lucide="upload"></i>
+                            Get Started
+                        </button>
+                        <button class="btn btn-outline" id="demo-btn">
+                            <i data-lucide="play"></i>
+                            View Demo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- App Interface (hidden by default) -->
+        <section id="app-interface" class="app-interface" style="display: none;">
+            <div class="container">
+                <div class="app-layout">
+                    <!-- Sidebar -->
+                    <aside class="sidebar" role="complementary">
+                        <div class="sidebar-header">
+                            <h3>Project Files</h3>
+                            <button class="btn btn-sm btn-outline" id="new-project-btn">
+                                <i data-lucide="plus"></i>
+                                New Project
+                            </button>
+                        </div>
+                        
+                        <div class="file-tree">
+                            <div class="file-tree-item">
+                                <span class="file-name">No files uploaded</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Project Actions -->
+                        <div class="project-actions">
+                            <button class="btn btn-sm btn-secondary" id="download-project-btn" disabled>
+                                <i data-lucide="download"></i>
+                                Download ZIP
+                            </button>
+                            <button class="btn btn-sm btn-outline" id="save-project-btn" disabled>
+                                <i data-lucide="save"></i>
+                                Save Project
+                            </button>
+                        </div>
+                    </aside>
+
+                    <!-- Main Content Area -->
+                    <main class="content-area">
+                        <!-- PRD Section -->
+                        <section class="prd-section">
+                            <div class="section-header">
+                                <h3>Product Requirements Document</h3>
+                                <div class="prd-actions">
+                                    <button class="btn btn-sm btn-outline" id="edit-prd-btn">
+                                        <i data-lucide="edit"></i>
+                                        Edit
+                                    </button>
+                                    <button class="btn btn-sm btn-secondary" id="generate-btn">
+                                        <i data-lucide="zap"></i>
+                                        Generate App
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="prd-content">
+                                <p>Upload a PRD file to get started</p>
+                            </div>
+                        </section>
+                    </main>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settings-modal" role="dialog" aria-labelledby="settings-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="settings-title">Settings</h2>
+                <button class="modal-close" aria-label="Close settings">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="api-key">OpenAI API Key</label>
+                    <input type="password" id="api-key" placeholder="Enter your OpenAI API key">
+                    <small>Your API key is stored locally and never sent to our servers.</small>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-outline" id="test-connection-btn">Test Connection</button>
+                    <button class="btn btn-primary" id="save-settings-btn">Save Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('Script loaded');
+        
+        // Simple OneShot AI implementation without modules
+        class OneShotAI {
+            constructor() {
+                console.log('OneShotAI constructor called');
+                this.setupEventListeners();
+                this.initializeLucide();
+            }
+            
+            initializeLucide() {
+                if (window.lucide) {
+                    console.log('Initializing Lucide icons');
+                    window.lucide.createIcons();
+                } else {
+                    console.warn('Lucide not available');
+                }
+            }
+            
+            setupEventListeners() {
+                console.log('Setting up event listeners');
+                
+                // Get started button
+                const getStartedBtn = document.getElementById('get-started-btn');
+                console.log('Get started button found:', !!getStartedBtn);
+                if (getStartedBtn) {
+                    getStartedBtn.addEventListener('click', (e) => {
+                        console.log('Get started button clicked');
+                        e.preventDefault();
+                        this.showAppInterface();
+                    });
+                }
+                
+                // Demo button
+                const demoBtn = document.getElementById('demo-btn');
+                console.log('Demo button found:', !!demoBtn);
+                if (demoBtn) {
+                    demoBtn.addEventListener('click', (e) => {
+                        console.log('Demo button clicked');
+                        e.preventDefault();
+                        this.showDemo();
+                    });
+                }
+                
+                // Settings button
+                const settingsBtn = document.getElementById('settings-btn');
+                console.log('Settings button found:', !!settingsBtn);
+                if (settingsBtn) {
+                    settingsBtn.addEventListener('click', (e) => {
+                        console.log('Settings button clicked');
+                        e.preventDefault();
+                        this.showSettings();
+                    });
+                }
+                
+                // Other buttons
+                const buttons = [
+                    'new-project-btn',
+                    'generate-btn',
+                    'download-project-btn',
+                    'save-project-btn'
+                ];
+                
+                buttons.forEach(buttonId => {
+                    const btn = document.getElementById(buttonId);
+                    if (btn) {
+                        btn.addEventListener('click', (e) => {
+                            console.log(buttonId + ' clicked');
+                            e.preventDefault();
+                        });
+                    }
+                });
+                
+                // Modal close button
+                const modalClose = document.querySelector('.modal-close');
+                if (modalClose) {
+                    modalClose.addEventListener('click', (e) => {
+                        console.log('Modal close clicked');
+                        this.closeModal();
+                    });
+                }
+            }
+            
+            showAppInterface() {
+                console.log('showAppInterface called');
+                const heroSection = document.querySelector('.hero');
+                const appInterface = document.getElementById('app-interface');
+                
+                if (heroSection) {
+                    heroSection.style.display = 'none';
+                    console.log('Hero section hidden');
+                }
+                if (appInterface) {
+                    appInterface.style.display = 'block';
+                    console.log('App interface shown');
+                }
+            }
+            
+            showDemo() {
+                console.log('showDemo called');
+                this.showAppInterface();
+            }
+            
+            showSettings() {
+                console.log('showSettings called');
+                const modal = document.getElementById('settings-modal');
+                if (modal) {
+                    modal.classList.add('active');
+                    modal.setAttribute('aria-hidden', 'false');
+                    console.log('Settings modal shown');
+                }
+            }
+            
+            closeModal() {
+                console.log('closeModal called');
+                const modal = document.getElementById('settings-modal');
+                if (modal) {
+                    modal.classList.remove('active');
+                    modal.setAttribute('aria-hidden', 'true');
+                    console.log('Modal closed');
+                }
+            }
+        }
+        
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, initializing OneShotAI');
+            window.oneShotAI = new OneShotAI();
+        });
+    </script>
+</body>
+</html>

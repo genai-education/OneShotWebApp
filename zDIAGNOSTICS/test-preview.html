@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview Component Test - OneShot AI</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/responsive.css">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f1724 0%, #071021 100%);
+            min-height: 100vh;
+            font-family: var(--font-family-base);
+        }
+        
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(15, 23, 36, 0.8);
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .test-header {
+            text-align: center;
+            margin-bottom: var(--space-8);
+        }
+        
+        .test-header h1 {
+            color: var(--color-white);
+            font-size: var(--font-size-3xl);
+            margin-bottom: var(--space-4);
+        }
+        
+        .test-header p {
+            color: var(--color-gray-300);
+            font-size: var(--font-size-lg);
+        }
+        
+        .preview-test {
+            height: 600px;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+        
+        .test-controls {
+            margin-bottom: var(--space-6);
+            display: flex;
+            gap: var(--space-4);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .test-btn {
+            padding: var(--space-3) var(--space-6);
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: var(--color-white);
+            border: none;
+            border-radius: var(--radius-base);
+            font-weight: var(--font-weight-medium);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🎨 V2 Enhanced Preview Component Test</h1>
+            <p>Testing the professional preview component with V2 design system enhancements</p>
+        </div>
+        
+        <div class="test-controls">
+            <button class="test-btn" onclick="loadSampleApp()">Load Sample App</button>
+            <button class="test-btn" onclick="loadComplexApp()">Load Complex App</button>
+            <button class="test-btn" onclick="loadErrorState()">Test Error State</button>
+            <button class="test-btn" onclick="testResponsive()">Test Responsive</button>
+        </div>
+        
+        <!-- Enhanced Preview Panel -->
+        <div class="preview-panel preview-test" id="preview-panel" style="display: flex;">
+            <div class="preview-header">
+                <div class="preview-header-content">
+                    <div class="preview-title">
+                        <i data-lucide="monitor" class="preview-icon"></i>
+                        <h3>Live Preview</h3>
+                    </div>
+                    <div class="preview-actions">
+                        <button class="btn btn-sm btn-ghost" id="fullscreen-toggle-btn" title="Toggle fullscreen" aria-label="Toggle fullscreen preview">
+                            <i data-lucide="maximize-2"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="preview-controls">
+                    <div class="device-toggle" role="group" aria-label="Device preview">
+                        <button class="device-btn active" data-device="desktop" aria-pressed="true">
+                            <i data-lucide="monitor"></i>
+                            <span class="device-label">Desktop</span>
+                        </button>
+                        <button class="device-btn" data-device="tablet" aria-pressed="false">
+                            <i data-lucide="tablet"></i>
+                            <span class="device-label">Tablet</span>
+                        </button>
+                        <button class="device-btn" data-device="mobile" aria-pressed="false">
+                            <i data-lucide="smartphone"></i>
+                            <span class="device-label">Mobile</span>
+                        </button>
+                    </div>
+                    <div class="preview-control-actions">
+                        <button class="btn btn-sm btn-outline" id="refresh-preview-btn" title="Refresh preview">
+                            <i data-lucide="refresh-cw"></i>
+                            <span class="btn-label">Refresh</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="preview-container" id="preview-container">
+                <!-- Loading State -->
+                <div class="preview-loading" id="preview-loading" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <p class="loading-text">Loading preview...</p>
+                </div>
+                
+                <!-- Error State -->
+                <div class="preview-error" id="preview-error" style="display: none;">
+                    <div class="error-icon">
+                        <i data-lucide="alert-triangle"></i>
+                    </div>
+                    <h4 class="error-title">Preview Error</h4>
+                    <p class="error-message">Unable to load the preview. Please try refreshing.</p>
+                    <button class="btn btn-sm btn-primary" id="retry-preview-btn">
+                        <i data-lucide="refresh-cw"></i>
+                        Retry
+                    </button>
+                </div>
+                
+                <!-- Preview Iframe -->
+                <div class="preview-iframe-wrapper">
+                    <iframe 
+                        id="preview-iframe" 
+                        class="preview-iframe"
+                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                        title="Generated application preview"
+                        src="about:blank"
+                        loading="lazy">
+                    </iframe>
+                </div>
+                
+                <!-- Fullscreen Exit Button -->
+                <button class="fullscreen-exit-btn" id="fullscreen-exit-btn" style="display: none;" title="Exit fullscreen" aria-label="Exit fullscreen preview">
+                    <i data-lucide="minimize-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import previewManager from './js/modules/previewManager.js';
+        
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Test functions
+        window.loadSampleApp = function() {
+            const sampleHTML = `
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Sample App</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+                        .container { max-width: 800px; margin: 0 auto; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+                        h1 { color: #333; text-align: center; margin-bottom: 30px; }
+                        .card { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea; }
+                        button { background: #667eea; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 16px; }
+                        button:hover { background: #5a6fd8; transform: translateY(-2px); transition: all 0.3s; }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <h1>🚀 Sample Application</h1>
+                        <div class="card">
+                            <h3>Welcome to the Preview!</h3>
+                            <p>This is a sample application demonstrating the enhanced preview component with V2 design system.</p>
+                            <button onclick="alert('Button clicked!')">Click Me</button>
+                        </div>
+                        <div class="card">
+                            <h3>Features</h3>
+                            <ul>
+                                <li>Responsive design</li>
+                                <li>Professional styling</li>
+                                <li>Interactive elements</li>
+                                <li>Modern gradients</li>
+                            </ul>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+            previewManager.updatePreview(sampleHTML);
+        };
+        
+        window.loadComplexApp = function() {
+            const complexHTML = `
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>Complex Dashboard</title>
+                    <style>
+                        * { margin: 0; padding: 0; box-sizing: border-box; }
+                        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f7fa; }
+                        .dashboard { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+                        .sidebar { background: #2c3e50; color: white; padding: 20px; }
+                        .main { padding: 20px; }
+                        .header { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+                        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+                        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+                        .chart { height: 200px; background: linear-gradient(45deg, #3498db, #2ecc71); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; }
+                        @media (max-width: 768px) { .dashboard { grid-template-columns: 1fr; } .sidebar { display: none; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="dashboard">
+                        <div class="sidebar">
+                            <h2>Dashboard</h2>
+                            <nav style="margin-top: 30px;">
+                                <div style="padding: 10px 0; border-bottom: 1px solid #34495e;">Analytics</div>
+                                <div style="padding: 10px 0; border-bottom: 1px solid #34495e;">Reports</div>
+                                <div style="padding: 10px 0; border-bottom: 1px solid #34495e;">Settings</div>
+                            </nav>
+                        </div>
+                        <div class="main">
+                            <div class="header">
+                                <h1>Analytics Dashboard</h1>
+                                <p>Real-time data visualization and insights</p>
+                            </div>
+                            <div class="cards">
+                                <div class="card">
+                                    <h3>Revenue</h3>
+                                    <div class="chart">$125,430</div>
+                                </div>
+                                <div class="card">
+                                    <h3>Users</h3>
+                                    <div class="chart">8,492</div>
+                                </div>
+                                <div class="card">
+                                    <h3>Growth</h3>
+                                    <div class="chart">+23.5%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+            previewManager.updatePreview(complexHTML);
+        };
+        
+        window.loadErrorState = function() {
+            previewManager.showError('This is a test error message to demonstrate error handling in the preview component.');
+        };
+        
+        window.testResponsive = function() {
+            // Cycle through device modes
+            setTimeout(() => previewManager.setDevice('tablet'), 500);
+            setTimeout(() => previewManager.setDevice('mobile'), 1500);
+            setTimeout(() => previewManager.setDevice('desktop'), 2500);
+        };
+        
+        // Load sample app by default
+        setTimeout(() => {
+            window.loadSampleApp();
+        }, 1000);
+    </script>
+</body>
+</html>

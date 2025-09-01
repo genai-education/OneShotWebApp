@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Persistence Fix Test - OneShot AI</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/generation.css">
+    <style>
+        body {
+            padding: 2rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+        }
+        .btn:hover { background: #2563eb; }
+        .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+        .console-output {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .generation-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .generation-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .test-generation-container {
+            width: 90%;
+            max-width: 1200px;
+            height: 80%;
+            display: flex;
+            gap: 2rem;
+        }
+        .test-files-panel {
+            flex: 1;
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+        .test-controls {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+        .test-controls .btn {
+            background: rgba(59, 130, 246, 0.8);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 File Persistence Fix Test</h1>
+        <p>This test verifies that the file display issue has been resolved and files remain visible throughout the generation process.</p>
+
+        <div class="test-section">
+            <h2>Generation Experience Test</h2>
+            <p>Test the complete generation experience with file persistence monitoring:</p>
+            
+            <button class="btn" onclick="startGenerationTest()">Start Generation Test</button>
+            <button class="btn" onclick="simulateStageCompletion()">Simulate Stage Completion</button>
+            <button class="btn" onclick="resetTest()">Reset Test</button>
+        </div>
+
+        <div class="test-section">
+            <h2>File Visibility Monitor</h2>
+            <p>Real-time monitoring of file visibility in the generation-files container:</p>
+            
+            <div id="file-monitor" style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; min-height: 100px;">
+                <p>Monitor not started</p>
+            </div>
+            
+            <button class="btn" onclick="startMonitoring()">Start Monitoring</button>
+            <button class="btn" onclick="stopMonitoring()">Stop Monitoring</button>
+        </div>
+
+        <div class="test-section">
+            <h2>Manual File Tests</h2>
+            <p>Test individual file creation and persistence:</p>
+            
+            <button class="btn" onclick="testFileCreation('script.js', 'code', 'Stage 1')">Create script.js</button>
+            <button class="btn" onclick="testFileCreation('styles.css', 'palette', 'Stage 2')">Create styles.css</button>
+            <button class="btn" onclick="testFileCreation('index.html', 'file-text', 'Stage 3')">Create index.html</button>
+            <button class="btn" onclick="markAllComplete()">Mark All Complete</button>
+        </div>
+
+        <h3>Test Console Output:</h3>
+        <div id="console-output" class="console-output">Test output will appear here...</div>
+    </div>
+
+    <!-- Test Generation Overlay -->
+    <div id="test-generation-overlay" class="generation-overlay">
+        <div class="test-controls">
+            <button class="btn" onclick="hideTestOverlay()">Hide Overlay</button>
+            <button class="btn" onclick="simulateFullGeneration()">Simulate Full Generation</button>
+        </div>
+        
+        <div class="test-generation-container">
+            <div class="test-files-panel">
+                <div class="file-tree-header">
+                    <i data-lucide="folder"></i>
+                    <span>Project Files (Test)</span>
+                </div>
+                <div class="generation-files" id="generation-files">
+                    <!-- Files will be added dynamically -->
+                </div>
+            </div>
+            
+            <div class="test-files-panel">
+                <h3 style="color: white; margin-bottom: 1rem;">Test Progress</h3>
+                <div id="test-progress" style="color: #94a3b8;">
+                    <p>Ready to start generation test...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script type="module">
+        import AIIntegration from './js/modules/aiIntegration.js';
+        
+        // Make available globally
+        window.AIIntegration = AIIntegration;
+        
+        // Create test generation experience instance
+        class TestGenerationExperience {
+            constructor() {
+                this.filesContainer = document.getElementById('generation-files');
+                this.isActive = false;
+                this.currentStage = 0;
+            }
+            
+            createFileVisual(filename, icon = 'file', stage = '') {
+                console.log('🧪 TEST: Creating file visual for', filename);
+                
+                if (!this.filesContainer) {
+                    console.error('🧪 TEST: Files container not found!');
+                    return;
+                }
+
+                // Check if file already exists
+                const existingFile = this.filesContainer.querySelector(`[data-filename="${filename}"]`);
+                if (existingFile) {
+                    console.log('🧪 TEST: File', filename, 'already exists, skipping');
+                    return;
+                }
+
+                const fileElement = document.createElement('div');
+                fileElement.className = 'generation-file-item';
+                fileElement.setAttribute('data-filename', filename);
+                fileElement.innerHTML = `
+                    <i data-lucide="${icon}"></i>
+                    <div class="generation-file-info">
+                        <span class="generation-file-name">${filename}</span>
+                        ${stage ? `<span class="generation-file-stage">${stage}</span>` : ''}
+                    </div>
+                    <span class="generation-file-status">Creating...</span>
+                `;
+
+                this.filesContainer.appendChild(fileElement);
+                console.log('🧪 TEST: File', filename, 'added to container. Total files:', this.filesContainer.children.length);
+
+                // Initialize the icon
+                if (typeof lucide !== 'undefined') {
+                    lucide.createIcons();
+                }
+
+                // Animate file creation
+                setTimeout(() => {
+                    console.log('🧪 TEST: Starting creation animation for', filename);
+                    fileElement.classList.add('creating');
+                }, 100);
+                
+                return fileElement;
+            }
+            
+            markFileComplete(filename) {
+                const fileElement = this.filesContainer?.querySelector(`[data-filename="${filename}"]`);
+                if (fileElement) {
+                    console.log('🧪 TEST: Marking file complete:', filename);
+                    fileElement.classList.remove('creating');
+                    fileElement.classList.add('complete');
+                    
+                    const statusElement = fileElement.querySelector('.generation-file-status');
+                    if (statusElement) {
+                        statusElement.textContent = 'Complete';
+                        statusElement.classList.add('complete');
+                    }
+                } else {
+                    console.warn('🧪 TEST: File not found for completion:', filename);
+                }
+            }
+        }
+        
+        window.testGE = new TestGenerationExperience();
+        
+        console.log('🧪 File Persistence Fix Test loaded');
+    </script>
+
+    <script>
+        let monitoringInterval = null;
+        
+        // Capture console output
+        const consoleOutput = document.getElementById('console-output');
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        function addToConsole(type, ...args) {
+            const timestamp = new Date().toLocaleTimeString();
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            
+            consoleOutput.innerHTML += `[${timestamp}] ${type.toUpperCase()}: ${message}\n`;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+        
+        console.log = (...args) => {
+            originalConsoleLog(...args);
+            addToConsole('log', ...args);
+        };
+        
+        console.error = (...args) => {
+            originalConsoleError(...args);
+            addToConsole('error', ...args);
+        };
+        
+        console.warn = (...args) => {
+            originalConsoleWarn(...args);
+            addToConsole('warn', ...args);
+        };
+
+        function startGenerationTest() {
+            console.log('🧪 Starting generation test...');
+            
+            const overlay = document.getElementById('test-generation-overlay');
+            overlay.classList.add('active');
+            
+            // Clear any existing files
+            const container = document.getElementById('generation-files');
+            if (container) {
+                container.innerHTML = '';
+                console.log('🧪 Cleared existing files');
+            }
+            
+            console.log('✅ Generation test overlay shown');
+        }
+
+        function hideTestOverlay() {
+            const overlay = document.getElementById('test-generation-overlay');
+            overlay.classList.remove('active');
+            console.log('🧪 Test overlay hidden');
+        }
+
+        function simulateFullGeneration() {
+            console.log('🧪 Simulating full generation sequence...');
+            
+            const stages = [
+                { file: 'script.js', icon: 'code', stage: 'Stage 1', delay: 1000 },
+                { file: 'styles.css', icon: 'palette', stage: 'Stage 2', delay: 3000 },
+                { file: 'index.html', icon: 'file-text', stage: 'Stage 3', delay: 5000 },
+                { file: 'integration-report.md', icon: 'file-check', stage: 'Stage 4', delay: 7000 }
+            ];
+            
+            stages.forEach((stage, index) => {
+                setTimeout(() => {
+                    console.log(`🧪 Creating ${stage.file}...`);
+                    window.testGE.createFileVisual(stage.file, stage.icon, stage.stage);
+                    
+                    // Mark as complete after a short delay
+                    setTimeout(() => {
+                        window.testGE.markFileComplete(stage.file);
+                        console.log(`🧪 ${stage.file} marked complete`);
+                    }, 1500);
+                    
+                }, stage.delay);
+            });
+            
+            console.log('🧪 Full generation sequence started');
+        }
+
+        function testFileCreation(filename, icon, stage) {
+            console.log('🧪 Testing file creation:', filename);
+            
+            if (!window.testGE) {
+                console.error('🧪 Test generation experience not available');
+                return;
+            }
+            
+            const fileElement = window.testGE.createFileVisual(filename, icon, stage);
+            
+            // Mark as complete after 2 seconds
+            setTimeout(() => {
+                window.testGE.markFileComplete(filename);
+            }, 2000);
+        }
+
+        function markAllComplete() {
+            console.log('🧪 Marking all files as complete...');
+            
+            const container = document.getElementById('generation-files');
+            if (!container) return;
+            
+            const files = container.querySelectorAll('.generation-file-item');
+            files.forEach(file => {
+                const filename = file.getAttribute('data-filename');
+                window.testGE.markFileComplete(filename);
+            });
+            
+            console.log('🧪 All files marked complete');
+        }
+
+        function startMonitoring() {
+            console.log('🔍 Starting file visibility monitoring...');
+            
+            if (monitoringInterval) {
+                clearInterval(monitoringInterval);
+            }
+            
+            monitoringInterval = setInterval(() => {
+                updateFileMonitor();
+            }, 1000);
+            
+            console.log('✅ Monitoring started');
+        }
+
+        function stopMonitoring() {
+            if (monitoringInterval) {
+                clearInterval(monitoringInterval);
+                monitoringInterval = null;
+                console.log('⏹️ Monitoring stopped');
+            }
+        }
+
+        function updateFileMonitor() {
+            const monitor = document.getElementById('file-monitor');
+            const container = document.getElementById('generation-files');
+            
+            if (!container) {
+                monitor.innerHTML = '<p style="color: red;">❌ generation-files container not found</p>';
+                return;
+            }
+            
+            const files = container.querySelectorAll('.generation-file-item');
+            
+            if (files.length === 0) {
+                monitor.innerHTML = '<p style="color: #6b7280;">📁 No files in container</p>';
+            } else {
+                let html = `<p><strong>📁 Files in container (${files.length}):</strong></p>`;
+                
+                files.forEach(file => {
+                    const filename = file.getAttribute('data-filename');
+                    const status = file.querySelector('.generation-file-status')?.textContent || 'Unknown';
+                    const classes = Array.from(file.classList).join(' ');
+                    
+                    let statusColor = '#6b7280';
+                    if (classes.includes('creating')) statusColor = '#f59e0b';
+                    if (classes.includes('complete')) statusColor = '#10b981';
+                    
+                    html += `
+                        <div style="margin: 0.5rem 0; padding: 0.5rem; background: white; border-radius: 0.25rem; border-left: 4px solid ${statusColor};">
+                            <strong>${filename}</strong> - ${status}
+                            <br><small style="color: #6b7280;">Classes: ${classes}</small>
+                        </div>
+                    `;
+                });
+                
+                monitor.innerHTML = html;
+            }
+        }
+
+        function resetTest() {
+            console.log('🔄 Resetting test...');
+            
+            hideTestOverlay();
+            stopMonitoring();
+            
+            const container = document.getElementById('generation-files');
+            if (container) {
+                container.innerHTML = '';
+            }
+            
+            const monitor = document.getElementById('file-monitor');
+            monitor.innerHTML = '<p>Monitor reset</p>';
+            
+            console.log('✅ Test reset complete');
+        }
+
+        // Auto-start monitoring
+        window.addEventListener('load', () => {
+            console.log('🧪 File Persistence Fix Test ready');
+            setTimeout(() => {
+                startMonitoring();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

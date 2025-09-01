@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cache Busting Test - OneShot AI</title>
+    <style>
+        body {
+            padding: 2rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .result {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        .success { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
+        .error { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+        .warning { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+        }
+        .btn:hover { background: #2563eb; }
+        .console-output {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Cache Busting Test</h1>
+        <p>This test forces a fresh load of the AIIntegration module to bypass browser caching.</p>
+        
+        <div class="result warning">
+            <h3>⚠️ Important Instructions:</h3>
+            <ol>
+                <li><strong>Hard Refresh:</strong> Press Ctrl+F5 (Windows) or Cmd+Shift+R (Mac)</li>
+                <li><strong>Clear Cache:</strong> Open DevTools (F12) → Network tab → Check "Disable cache"</li>
+                <li><strong>Or use Incognito Mode</strong> to bypass all caching</li>
+            </ol>
+        </div>
+
+        <button class="btn" onclick="testFreshLoad()">Test Fresh Module Load</button>
+        <button class="btn" onclick="testResponseParsing()">Test Response Parsing</button>
+        <button class="btn" onclick="clearResults()">Clear Results</button>
+
+        <div id="results"></div>
+        
+        <h3>Console Output:</h3>
+        <div id="console-output" class="console-output">Loading...</div>
+    </div>
+
+    <script>
+        // Capture console output
+        const consoleOutput = document.getElementById('console-output');
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        function addToConsole(type, ...args) {
+            const timestamp = new Date().toLocaleTimeString();
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            
+            consoleOutput.innerHTML += `[${timestamp}] ${type.toUpperCase()}: ${message}\n`;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+        
+        console.log = (...args) => {
+            originalConsoleLog(...args);
+            addToConsole('log', ...args);
+        };
+        
+        console.error = (...args) => {
+            originalConsoleError(...args);
+            addToConsole('error', ...args);
+        };
+        
+        console.warn = (...args) => {
+            originalConsoleWarn(...args);
+            addToConsole('warn', ...args);
+        };
+
+        function showResult(content, type = 'success') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `result ${type}`;
+            div.innerHTML = content;
+            results.appendChild(div);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+            consoleOutput.innerHTML = 'Console cleared...\n';
+        }
+
+        async function testFreshLoad() {
+            console.log('=== Testing Fresh Module Load ===');
+            
+            try {
+                // Force fresh import with cache busting
+                const timestamp = Date.now();
+                const moduleUrl = `./js/modules/aiIntegration.js?v=${timestamp}`;
+                
+                console.log('Loading module with cache buster:', moduleUrl);
+                
+                const module = await import(moduleUrl);
+                const AIIntegration = module.default;
+                
+                console.log('Module loaded successfully');
+                
+                // Create new instance
+                const aiIntegration = new AIIntegration();
+                
+                // Check version
+                const version = aiIntegration.version;
+                console.log('AIIntegration version:', version);
+                
+                let html = '<h3>Fresh Module Load Test:</h3>';
+                
+                if (version && version.includes('ENHANCED_RESPONSE_PARSING')) {
+                    html += `<p>✅ <strong>Enhanced version loaded:</strong> ${version}</p>`;
+                    html += '<p>✅ <strong>Cache busting successful!</strong></p>';
+                    
+                    // Store globally for other tests
+                    window.freshAIIntegration = aiIntegration;
+                    
+                    showResult(html, 'success');
+                } else {
+                    html += `<p>⚠️ <strong>Version:</strong> ${version || 'Not found'}</p>`;
+                    html += '<p>⚠️ <strong>May still be cached version</strong></p>';
+                    showResult(html, 'warning');
+                }
+                
+            } catch (error) {
+                console.error('Fresh load failed:', error);
+                showResult(`<h3>Fresh Load Failed:</h3><p>❌ ${error.message}</p>`, 'error');
+            }
+        }
+
+        async function testResponseParsing() {
+            console.log('=== Testing Response Parsing with Fresh Instance ===');
+            
+            if (!window.freshAIIntegration) {
+                showResult('<h3>Response Parsing Test:</h3><p>⚠️ Please run "Test Fresh Module Load" first</p>', 'warning');
+                return;
+            }
+            
+            try {
+                // Test with various response formats
+                const testCases = [
+                    {
+                        name: 'Valid Response',
+                        response: { choices: [{ message: { content: 'Test content' } }] },
+                        shouldSucceed: true
+                    },
+                    {
+                        name: 'Null Response',
+                        response: null,
+                        shouldSucceed: false
+                    },
+                    {
+                        name: 'Missing Choices',
+                        response: { id: 'test' },
+                        shouldSucceed: false
+                    }
+                ];
+                
+                let html = '<h3>Response Parsing Test Results:</h3>';
+                let enhancedBehaviorDetected = false;
+                
+                for (const testCase of testCases) {
+                    console.log(`Testing: ${testCase.name}`);
+                    
+                    try {
+                        const result = window.freshAIIntegration.extractContent(testCase.response);
+                        
+                        if (testCase.shouldSucceed) {
+                            html += `<p>✅ <strong>${testCase.name}:</strong> Success - "${result}"</p>`;
+                        } else {
+                            html += `<p>❌ <strong>${testCase.name}:</strong> Should have failed but succeeded</p>`;
+                        }
+                        
+                    } catch (error) {
+                        console.log(`Error for ${testCase.name}:`, error.message);
+                        
+                        if (error.message === 'Received invalid response from AI service') {
+                            html += `<p>🚨 <strong>${testCase.name}:</strong> OLD generic error detected!</p>`;
+                        } else {
+                            html += `<p>✅ <strong>${testCase.name}:</strong> Enhanced error - ${error.message.substring(0, 100)}...</p>`;
+                            enhancedBehaviorDetected = true;
+                        }
+                    }
+                }
+                
+                if (enhancedBehaviorDetected) {
+                    html += '<p>🎉 <strong>Enhanced response parsing is working!</strong></p>';
+                    showResult(html, 'success');
+                } else {
+                    html += '<p>🚨 <strong>No enhanced behavior detected - still using old version!</strong></p>';
+                    showResult(html, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Response parsing test failed:', error);
+                showResult(`<h3>Response Parsing Test Failed:</h3><p>❌ ${error.message}</p>`, 'error');
+            }
+        }
+
+        // Auto-load on page load
+        window.addEventListener('load', () => {
+            console.log('Cache busting test page loaded');
+            console.log('Current timestamp:', Date.now());
+        });
+    </script>
+</body>
+</html>

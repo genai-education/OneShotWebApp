@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneShot AI - Button Test</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/responsive.css">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>OneShot AI - Button Functionality Test</h1>
+        
+        <div class="test-section">
+            <h2>Main Navigation Buttons</h2>
+            <button class="btn btn-primary" id="get-started-btn">
+                <i data-lucide="upload"></i>
+                Get Started
+            </button>
+            <button class="btn btn-outline" id="demo-btn">
+                <i data-lucide="play"></i>
+                View Demo
+            </button>
+            <button class="btn btn-secondary" id="settings-btn">Settings</button>
+        </div>
+        
+        <div class="test-section">
+            <h2>Project Action Buttons</h2>
+            <button class="btn btn-sm btn-outline" id="new-project-btn">
+                <i data-lucide="plus"></i>
+                New Project
+            </button>
+            <button class="btn btn-sm btn-secondary" id="generate-btn">
+                <i data-lucide="zap"></i>
+                Generate App
+            </button>
+            <button class="btn btn-sm btn-secondary" id="download-project-btn">
+                <i data-lucide="download"></i>
+                Download ZIP
+            </button>
+            <button class="btn btn-sm btn-outline" id="save-project-btn">
+                <i data-lucide="save"></i>
+                Save Project
+            </button>
+        </div>
+        
+        <div class="test-section">
+            <h2>Console Output</h2>
+            <p>Open browser console (F12) to see debug output when clicking buttons.</p>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settings-modal" role="dialog" aria-labelledby="settings-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="settings-title">Settings</h2>
+                <button class="modal-close" aria-label="Close settings">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Settings modal content would go here.</p>
+                <button class="btn btn-primary">Test Button</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Interface (hidden by default) -->
+    <div id="app-interface" style="display: none;">
+        <div class="app-layout">
+            <p>App interface would be shown here.</p>
+        </div>
+    </div>
+
+    <script type="module" src="js/app.js"></script>
+    
+    <style>
+        .test-section {
+            margin: 2rem 0;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-section h2 {
+            margin-top: 0;
+        }
+        .test-section button {
+            margin: 0.5rem;
+        }
+    </style>
+</body>
+</html>

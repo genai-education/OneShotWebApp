@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Version Diagnostic - OneShot AI</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <style>
+        body {
+            padding: 2rem;
+            background: var(--color-gray-50);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .diagnostic-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+        }
+        .result {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        .success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+        .warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .btn:hover {
+            background: #2563eb;
+        }
+        .console-output {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+        .cache-warning {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            color: #92400e;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔍 Enhanced Version Diagnostic</h1>
+        <p>This diagnostic checks if the enhanced response parsing fix is actually being loaded and executed.</p>
+
+        <div class="cache-warning">
+            <h3>⚠️ Browser Cache Notice</h3>
+            <p>If you're still seeing the old error messages, try:</p>
+            <ul>
+                <li><strong>Hard Refresh:</strong> Ctrl+F5 (Windows) or Cmd+Shift+R (Mac)</li>
+                <li><strong>Clear Cache:</strong> Open DevTools → Network tab → Check "Disable cache"</li>
+                <li><strong>Incognito Mode:</strong> Open this page in a private/incognito window</li>
+            </ul>
+        </div>
+
+        <div class="diagnostic-section">
+            <h2>Version Check</h2>
+            <p>Checking if the enhanced AIIntegration class is loaded.</p>
+            
+            <button class="btn" onclick="checkVersion()">Check Version</button>
+            <div id="version-result" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="diagnostic-section">
+            <h2>Method Signature Check</h2>
+            <p>Verifying that the enhanced extractContent method is present.</p>
+            
+            <button class="btn" onclick="checkMethodSignature()">Check Method Signature</button>
+            <div id="method-result" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="diagnostic-section">
+            <h2>Response Parsing Test</h2>
+            <p>Testing the enhanced extractContent method with a mock response.</p>
+            
+            <button class="btn" onclick="testResponseParsing()">Test Response Parsing</button>
+            <div id="parsing-result" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="diagnostic-section">
+            <h2>Error Handling Test</h2>
+            <p>Testing that detailed error messages are generated instead of generic ones.</p>
+            
+            <button class="btn" onclick="testErrorHandling()">Test Error Handling</button>
+            <div id="error-result" class="result" style="display: none;"></div>
+        </div>
+
+        <div class="diagnostic-section">
+            <h2>Console Output</h2>
+            <p>Real-time console output from the diagnostic tests.</p>
+            <div id="console-output" class="console-output">Console output will appear here...</div>
+        </div>
+    </div>
+
+    <!-- Import modules -->
+    <script type="module">
+        import AIIntegration from './js/modules/aiIntegration.js';
+
+        // Make modules available globally for testing
+        window.AIIntegration = AIIntegration;
+        window.aiIntegration = new AIIntegration();
+
+        // Capture console output
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        const consoleOutput = document.getElementById('console-output');
+        
+        function addToConsoleOutput(type, ...args) {
+            const timestamp = new Date().toLocaleTimeString();
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            
+            consoleOutput.innerHTML += `<div style="color: ${
+                type === 'error' ? '#ef4444' : 
+                type === 'warn' ? '#f59e0b' : '#10b981'
+            };">[${timestamp}] ${type.toUpperCase()}: ${message}</div>`;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+        
+        console.log = (...args) => {
+            originalConsoleLog(...args);
+            addToConsoleOutput('log', ...args);
+        };
+        
+        console.error = (...args) => {
+            originalConsoleError(...args);
+            addToConsoleOutput('error', ...args);
+        };
+        
+        console.warn = (...args) => {
+            originalConsoleWarn(...args);
+            addToConsoleOutput('warn', ...args);
+        };
+
+        console.log('Enhanced version diagnostic loaded');
+    </script>
+
+    <script>
+        function showResult(elementId, content, type = 'success') {
+            const element = document.getElementById(elementId);
+            element.className = `result ${type}`;
+            element.innerHTML = content;
+            element.style.display = 'block';
+        }
+
+        function checkVersion() {
+            console.log('=== Checking AIIntegration Version ===');
+            
+            try {
+                const version = window.aiIntegration.version;
+                const hasVersion = !!version;
+                
+                let html = '<h3>Version Check Results:</h3>';
+                
+                if (hasVersion) {
+                    html += `<p>✅ <strong>Version Found:</strong> ${version}</p>`;
+                    
+                    if (version.includes('ENHANCED_RESPONSE_PARSING')) {
+                        html += '<p>✅ <strong>Enhanced version is loaded!</strong></p>';
+                        showResult('version-result', html, 'success');
+                    } else {
+                        html += '<p>⚠️ <strong>Version found but may not be enhanced</strong></p>';
+                        showResult('version-result', html, 'warning');
+                    }
+                } else {
+                    html += '<p>❌ <strong>No version property found - may be old version</strong></p>';
+                    showResult('version-result', html, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Version check failed:', error);
+                showResult('version-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function checkMethodSignature() {
+            console.log('=== Checking Method Signatures ===');
+            
+            try {
+                const extractContentMethod = window.aiIntegration.extractContent;
+                const methodString = extractContentMethod.toString();
+                
+                let html = '<h3>Method Signature Check:</h3>';
+                html += `<p><strong>extractContent method exists:</strong> ${!!extractContentMethod}</p>`;
+                
+                // Check for enhanced method signatures
+                const hasEnhancedLogging = methodString.includes('ENHANCED extractContent method called');
+                const hasDetailedValidation = methodString.includes('Response is null or undefined');
+                const hasMultipleFormats = methodString.includes('choice.message.content') && methodString.includes('choice.text');
+                
+                html += `<p><strong>Has enhanced logging:</strong> ${hasEnhancedLogging ? '✅' : '❌'}</p>`;
+                html += `<p><strong>Has detailed validation:</strong> ${hasDetailedValidation ? '✅' : '❌'}</p>`;
+                html += `<p><strong>Has multiple format support:</strong> ${hasMultipleFormats ? '✅' : '❌'}</p>`;
+                
+                if (hasEnhancedLogging && hasDetailedValidation && hasMultipleFormats) {
+                    html += '<p>🎉 <strong>Enhanced method is properly loaded!</strong></p>';
+                    showResult('method-result', html, 'success');
+                } else {
+                    html += '<p>⚠️ <strong>Method may not be fully enhanced</strong></p>';
+                    showResult('method-result', html, 'warning');
+                }
+                
+            } catch (error) {
+                console.error('Method signature check failed:', error);
+                showResult('method-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        function testResponseParsing() {
+            console.log('=== Testing Response Parsing ===');
+            
+            try {
+                // Test with a valid response
+                const validResponse = {
+                    choices: [{ message: { content: "Test content from enhanced parser" } }]
+                };
+                
+                console.log('Testing with valid response...');
+                const result = window.aiIntegration.extractContent(validResponse);
+                
+                let html = '<h3>Response Parsing Test:</h3>';
+                html += `<p>✅ <strong>Successfully parsed content:</strong> "${result}"</p>`;
+                html += '<p>✅ <strong>Enhanced parsing is working!</strong></p>';
+                
+                showResult('parsing-result', html, 'success');
+                
+            } catch (error) {
+                console.error('Response parsing test failed:', error);
+                let html = '<h3>Response Parsing Test:</h3>';
+                html += `<p>❌ <strong>Parsing failed:</strong> ${error.message}</p>`;
+                
+                if (error.message === 'Received invalid response from AI service') {
+                    html += '<p>🚨 <strong>OLD ERROR MESSAGE DETECTED!</strong> The enhanced version is not being used.</p>';
+                    showResult('parsing-result', html, 'error');
+                } else {
+                    html += '<p>✅ <strong>Enhanced error message detected</strong> (not the old generic one)</p>';
+                    showResult('parsing-result', html, 'warning');
+                }
+            }
+        }
+
+        function testErrorHandling() {
+            console.log('=== Testing Error Handling ===');
+            
+            const testCases = [
+                { name: 'Null Response', response: null },
+                { name: 'Missing Choices', response: {} },
+                { name: 'Empty Choices', response: { choices: [] } }
+            ];
+            
+            let html = '<h3>Error Handling Test:</h3>';
+            let enhancedErrorsDetected = 0;
+            
+            testCases.forEach(testCase => {
+                try {
+                    console.log(`Testing error case: ${testCase.name}`);
+                    window.aiIntegration.extractContent(testCase.response);
+                    html += `<p>❌ <strong>${testCase.name}:</strong> Should have thrown an error</p>`;
+                } catch (error) {
+                    console.log(`Error caught for ${testCase.name}:`, error.message);
+                    
+                    if (error.message === 'Received invalid response from AI service') {
+                        html += `<p>🚨 <strong>${testCase.name}:</strong> OLD generic error message detected!</p>`;
+                    } else {
+                        html += `<p>✅ <strong>${testCase.name}:</strong> Enhanced error - ${error.message}</p>`;
+                        enhancedErrorsDetected++;
+                    }
+                }
+            });
+            
+            if (enhancedErrorsDetected === testCases.length) {
+                html += '<p>🎉 <strong>All enhanced error messages working correctly!</strong></p>';
+                showResult('error-result', html, 'success');
+            } else if (enhancedErrorsDetected > 0) {
+                html += '<p>⚠️ <strong>Some enhanced errors detected, but not all</strong></p>';
+                showResult('error-result', html, 'warning');
+            } else {
+                html += '<p>🚨 <strong>NO enhanced errors detected - old version is being used!</strong></p>';
+                showResult('error-result', html, 'error');
+            }
+        }
+
+        // Auto-run version check on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                console.log('Auto-running version check...');
+                checkVersion();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modal Test - OneShot AI</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/responsive.css">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f1724 0%, #071021 100%);
+            min-height: 100vh;
+            font-family: var(--font-family-base);
+        }
+        
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(15, 23, 36, 0.8);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        
+        .test-header h1 {
+            color: var(--color-white);
+            font-size: var(--font-size-3xl);
+            margin-bottom: var(--space-4);
+        }
+        
+        .test-header p {
+            color: var(--color-gray-300);
+            font-size: var(--font-size-lg);
+            margin-bottom: var(--space-8);
+        }
+        
+        .test-buttons {
+            display: flex;
+            gap: var(--space-4);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .test-btn {
+            padding: var(--space-4) var(--space-6);
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: var(--color-white);
+            border: none;
+            border-radius: var(--radius-base);
+            font-weight: var(--font-weight-medium);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+        
+        .test-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+        }
+        
+        .nav-simulation {
+            background: rgba(15, 23, 36, 0.9);
+            padding: var(--space-4) var(--space-6);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-simulation h3 {
+            color: var(--color-white);
+            margin-bottom: var(--space-4);
+        }
+        
+        .nav-menu-test {
+            display: flex;
+            gap: var(--space-6);
+            justify-content: center;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .nav-menu-test a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: var(--font-weight-medium);
+            transition: all var(--transition-fast);
+            padding: var(--space-2) var(--space-4);
+            border-radius: var(--radius-base);
+        }
+        
+        .nav-menu-test a:hover {
+            color: var(--color-white);
+            background: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <div class="test-header">
+            <h1>🎨 Modal Test Page</h1>
+            <p>Testing the elegant Features and How It Works modals with V2 design system</p>
+        </div>
+        
+        <div class="nav-simulation">
+            <h3>Navigation Simulation</h3>
+            <ul class="nav-menu-test">
+                <li><a href="#features" id="features-link">Features</a></li>
+                <li><a href="#how-it-works" id="how-it-works-link">How It Works</a></li>
+            </ul>
+        </div>
+        
+        <div class="test-buttons">
+            <button class="test-btn" onclick="testFeaturesModal()">
+                <i data-lucide="zap"></i>
+                Test Features Modal
+            </button>
+            <button class="test-btn" onclick="testHowItWorksModal()">
+                <i data-lucide="play-circle"></i>
+                Test How It Works Modal
+            </button>
+            <button class="test-btn" onclick="testKeyboardNavigation()">
+                <i data-lucide="keyboard"></i>
+                Test Keyboard Navigation
+            </button>
+            <button class="test-btn" onclick="testResponsive()">
+                <i data-lucide="smartphone"></i>
+                Test Responsive Design
+            </button>
+        </div>
+    </div>
+
+    <!-- Include the modals from the main application -->
+    <!-- Features Modal -->
+    <div class="modal modal-large" id="features-modal" role="dialog" aria-labelledby="features-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title-section">
+                    <div class="modal-icon">
+                        <i data-lucide="zap"></i>
+                    </div>
+                    <div class="modal-title-content">
+                        <h2 id="features-title">OneShot AI Features</h2>
+                        <p class="modal-subtitle">Transform PRDs into production-ready web applications</p>
+                    </div>
+                </div>
+                <button class="modal-close" aria-label="Close features modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="features-grid">
+                    <!-- V2 6-Stage Generation Architecture -->
+                    <div class="feature-section">
+                        <div class="feature-header">
+                            <div class="feature-icon">
+                                <i data-lucide="layers"></i>
+                            </div>
+                            <h3>V2 6-Stage Generation Architecture</h3>
+                        </div>
+                        <div class="feature-content">
+                            <p class="feature-description">Advanced sequential generation system that produces professional, production-ready applications.</p>
+                            <ul class="feature-list">
+                                <li><span class="stage-number">1</span> JavaScript Functionality Generation</li>
+                                <li><span class="stage-number">2</span> HTML Structure Generation</li>
+                                <li><span class="stage-number">3</span> CSS Styling Generation</li>
+                                <li><span class="stage-number">4</span> Cross-Reference Validation</li>
+                                <li><span class="stage-number">5</span> Quality Enhancement</li>
+                                <li><span class="stage-number">6</span> Production Optimization</li>
+                            </ul>
+                            <div class="feature-stats">
+                                <div class="stat">
+                                    <span class="stat-number">40%</span>
+                                    <span class="stat-label">More Features</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-number">100%</span>
+                                    <span class="stat-label">Backward Compatible</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Professional Design System -->
+                    <div class="feature-section">
+                        <div class="feature-header">
+                            <div class="feature-icon">
+                                <i data-lucide="palette"></i>
+                            </div>
+                            <h3>Professional Design System</h3>
+                        </div>
+                        <div class="feature-content">
+                            <p class="feature-description">Comprehensive design system with modern aesthetics and professional polish.</p>
+                            <ul class="feature-list">
+                                <li><span class="feature-highlight">22+</span> Semantic colors with hover variants</li>
+                                <li><span class="feature-highlight">8-tier</span> Typography scale system</li>
+                                <li><span class="feature-highlight">5-tier</span> Professional shadow system</li>
+                                <li><span class="feature-highlight">Glass morphism</span> effects and micro-interactions</li>
+                                <li><span class="feature-highlight">Mobile-first</span> responsive design</li>
+                            </ul>
+                            <div class="design-preview">
+                                <div class="color-palette">
+                                    <div class="color-swatch primary"></div>
+                                    <div class="color-swatch secondary"></div>
+                                    <div class="color-swatch success"></div>
+                                    <div class="color-swatch warning"></div>
+                                    <div class="color-swatch error"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Enhanced Live Preview -->
+                    <div class="feature-section">
+                        <div class="feature-header">
+                            <div class="feature-icon">
+                                <i data-lucide="monitor"></i>
+                            </div>
+                            <h3>Enhanced Live Preview</h3>
+                        </div>
+                        <div class="feature-content">
+                            <p class="feature-description">Real-time preview with professional UX patterns and responsive testing.</p>
+                            <ul class="feature-list">
+                                <li><span class="feature-highlight">Real-time</span> application preview</li>
+                                <li><span class="feature-highlight">Device modes</span> (Desktop, Tablet, Mobile)</li>
+                                <li><span class="feature-highlight">Fullscreen</span> preview with smooth transitions</li>
+                                <li><span class="feature-highlight">Loading states</span> and error handling</li>
+                                <li><span class="feature-highlight">Responsive</span> design validation</li>
+                            </ul>
+                            <div class="preview-demo">
+                                <div class="device-frames">
+                                    <div class="device-frame desktop-frame"></div>
+                                    <div class="device-frame tablet-frame"></div>
+                                    <div class="device-frame mobile-frame"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-footer-content">
+                    <p class="footer-text">Ready to transform your PRDs into professional web applications?</p>
+                    <button class="btn btn-primary btn-large" onclick="document.getElementById('features-modal').classList.remove('active')">
+                        <i data-lucide="arrow-right"></i>
+                        Get Started
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Modal -->
+    <div class="modal modal-large" id="how-it-works-modal" role="dialog" aria-labelledby="how-it-works-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title-section">
+                    <div class="modal-icon">
+                        <i data-lucide="play-circle"></i>
+                    </div>
+                    <div class="modal-title-content">
+                        <h2 id="how-it-works-title">How OneShot AI Works</h2>
+                        <p class="modal-subtitle">From PRD to production-ready web application in 6 stages</p>
+                    </div>
+                </div>
+                <button class="modal-close" aria-label="Close how it works modal">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="workflow-container">
+                    <!-- Workflow Overview -->
+                    <div class="workflow-overview">
+                        <h3>Complete Workflow Overview</h3>
+                        <p>OneShot AI transforms your Product Requirements Document into a fully functional web application through our advanced 6-stage generation process.</p>
+                        <div class="workflow-timeline">
+                            <div class="timeline-step active">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Upload PRD</h4>
+                                    <p>Start with your requirements</p>
+                                </div>
+                            </div>
+                            <div class="timeline-connector"></div>
+                            <div class="timeline-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>6-Stage Generation</h4>
+                                    <p>AI processes your requirements</p>
+                                </div>
+                            </div>
+                            <div class="timeline-connector"></div>
+                            <div class="timeline-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Live Preview</h4>
+                                    <p>See your app come to life</p>
+                                </div>
+                            </div>
+                            <div class="timeline-connector"></div>
+                            <div class="timeline-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Download</h4>
+                                    <p>Get production-ready code</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-footer-content">
+                    <p class="footer-text">Ready to see OneShot AI in action?</p>
+                    <button class="btn btn-primary btn-large" onclick="document.getElementById('how-it-works-modal').classList.remove('active')">
+                        <i data-lucide="upload"></i>
+                        Try It Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import the UI manager
+        import './js/modules/uiManager.js';
+        
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Test functions
+        window.testFeaturesModal = function() {
+            window.uiManager.showModal('#features-modal');
+        };
+        
+        window.testHowItWorksModal = function() {
+            window.uiManager.showModal('#how-it-works-modal');
+        };
+        
+        window.testKeyboardNavigation = function() {
+            alert('Keyboard Navigation Test:\n\n1. Press Escape to close modals\n2. Tab to navigate through modal elements\n3. Click outside modal to close\n4. Use arrow keys in modal content');
+        };
+        
+        window.testResponsive = function() {
+            alert('Responsive Design Test:\n\n1. Resize your browser window\n2. Open modals at different screen sizes\n3. Test on mobile devices\n4. Check tablet and desktop layouts');
+        };
+        
+        // Wait for UI manager to initialize
+        setTimeout(() => {
+            console.log('Modal test page loaded successfully');
+            console.log('UI Manager available:', !!window.uiManager);
+        }, 1000);
+    </script>
+</body>
+</html>

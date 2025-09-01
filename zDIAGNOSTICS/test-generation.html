@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generation Experience Test</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/generation.css">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body style="margin: 0; padding: 20px; font-family: Inter, sans-serif; background: #0f172a;">
+    
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <h1 style="color: white; margin-bottom: 1rem;">Generation Experience Test</h1>
+        <button id="start-generation" style="
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: 500;
+        ">Start Generation Experience</button>
+    </div>
+
+    <!-- Generation Overlay -->
+    <div class="generation-overlay" id="generation-overlay">
+        <div class="generation-container">
+            <div class="generation-header">
+                <h1 class="generation-title">Creating Your Application</h1>
+                <p class="generation-subtitle">Watch as your PRD transforms into a working web application</p>
+            </div>
+            
+            <div class="generation-display">
+                <div class="generation-file-tree">
+                    <div class="file-tree-header">
+                        <i data-lucide="folder"></i>
+                        <span>Project Files</span>
+                    </div>
+                    <div class="generation-files" id="generation-files">
+                        <!-- Files will be added dynamically -->
+                    </div>
+                </div>
+                
+                <div class="generation-preview">
+                    <div class="preview-header">
+                        <i data-lucide="monitor"></i>
+                        <span>Live Preview</span>
+                    </div>
+                    <div class="preview-window">
+                        <div class="preview-loading" id="preview-loading"></div>
+                        <iframe class="preview-iframe" id="generation-preview-iframe" src="about:blank"></iframe>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="generation-progress">
+                <div class="progress-text" id="progress-text">Initializing generation process...</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+            
+            <div class="generation-success" id="generation-success">
+                <div class="success-icon">
+                    <i data-lucide="check"></i>
+                </div>
+                <h2 class="success-title">Application Generated Successfully!</h2>
+                <p class="success-subtitle">Your PRD has been transformed into a fully functional web application</p>
+                <div class="success-actions">
+                    <button class="success-btn primary" id="view-application-btn">View Application</button>
+                    <button class="success-btn secondary" id="download-project-btn-success">Download Project</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/generation-experience.js"></script>
+    <script>
+        // Initialize Lucide icons
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+
+        // Initialize generation experience
+        const generationExperience = new GenerationExperience();
+
+        // Test button
+        document.getElementById('start-generation').addEventListener('click', async () => {
+            await generationExperience.start({
+                prdContent: 'Test PRD content',
+                isDemo: true
+            });
+        });
+
+        // Success button handlers
+        document.getElementById('view-application-btn').addEventListener('click', () => {
+            generationExperience.hide();
+            alert('Generation complete! This would normally show the application.');
+        });
+
+        document.getElementById('download-project-btn-success').addEventListener('click', () => {
+            alert('Download would start here!');
+        });
+    </script>
+</body>
+</html>

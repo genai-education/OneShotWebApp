@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Display Debug Test - OneShot AI</title>
+    <style>
+        body {
+            padding: 2rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .debug-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+        }
+        .btn:hover { background: #2563eb; }
+        .console-output {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .file-container-debug {
+            border: 2px solid #3b82f6;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            min-height: 200px;
+            background: #f8fafc;
+        }
+        .file-item-debug {
+            padding: 0.5rem;
+            margin: 0.25rem 0;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.25rem;
+            font-family: monospace;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+        .status-creating { background: #f59e0b; }
+        .status-complete { background: #10b981; }
+        .status-pending { background: #6b7280; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍 File Display Debug Test</h1>
+        <p>This test helps debug the file display issue during generation by monitoring the generation-files container in real-time.</p>
+
+        <div class="debug-section">
+            <h2>Generation Files Container Monitor</h2>
+            <p>This shows the current state of the generation-files container:</p>
+            
+            <div id="file-container-debug" class="file-container-debug">
+                <p>Container not found or empty</p>
+            </div>
+            
+            <button class="btn" onclick="startMonitoring()">Start Monitoring</button>
+            <button class="btn" onclick="stopMonitoring()">Stop Monitoring</button>
+            <button class="btn" onclick="simulateGeneration()">Simulate Generation</button>
+            <button class="btn" onclick="clearDebug()">Clear Debug</button>
+        </div>
+
+        <div class="debug-section">
+            <h2>Manual File Creation Test</h2>
+            <p>Test creating files manually to see if they persist:</p>
+            
+            <button class="btn" onclick="createTestFile('script.js', 'code')">Create script.js</button>
+            <button class="btn" onclick="createTestFile('styles.css', 'palette')">Create styles.css</button>
+            <button class="btn" onclick="createTestFile('index.html', 'file-text')">Create index.html</button>
+            <button class="btn" onclick="clearTestFiles()">Clear All Files</button>
+        </div>
+
+        <div class="debug-section">
+            <h2>Generation Experience State</h2>
+            <p>Current state of the GenerationExperience instance:</p>
+            <div id="state-info">Loading...</div>
+        </div>
+
+        <h3>Debug Console Output:</h3>
+        <div id="console-output" class="console-output">Debug output will appear here...</div>
+    </div>
+
+    <script>
+        let monitoringInterval = null;
+        let generationExperience = null;
+
+        // Capture console output
+        const consoleOutput = document.getElementById('console-output');
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        function addToConsole(type, ...args) {
+            const timestamp = new Date().toLocaleTimeString();
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            
+            consoleOutput.innerHTML += `[${timestamp}] ${type.toUpperCase()}: ${message}\n`;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+        
+        console.log = (...args) => {
+            originalConsoleLog(...args);
+            addToConsole('log', ...args);
+        };
+        
+        console.error = (...args) => {
+            originalConsoleError(...args);
+            addToConsole('error', ...args);
+        };
+        
+        console.warn = (...args) => {
+            originalConsoleWarn(...args);
+            addToConsole('warn', ...args);
+        };
+
+        function updateContainerDebug() {
+            const container = document.getElementById('generation-files');
+            const debugDiv = document.getElementById('file-container-debug');
+            
+            if (!container) {
+                debugDiv.innerHTML = '<p style="color: red;">❌ generation-files container not found!</p>';
+                return;
+            }
+            
+            const files = container.querySelectorAll('.generation-file-item');
+            
+            if (files.length === 0) {
+                debugDiv.innerHTML = '<p style="color: #6b7280;">📁 Container found but empty</p>';
+            } else {
+                let html = `<p><strong>📁 Container has ${files.length} files:</strong></p>`;
+                
+                files.forEach((file, index) => {
+                    const filename = file.getAttribute('data-filename');
+                    const status = file.querySelector('.generation-file-status')?.textContent || 'Unknown';
+                    const classes = Array.from(file.classList).join(' ');
+                    
+                    let statusClass = 'status-pending';
+                    if (classes.includes('creating')) statusClass = 'status-creating';
+                    if (classes.includes('complete')) statusClass = 'status-complete';
+                    
+                    html += `
+                        <div class="file-item-debug">
+                            <span class="status-indicator ${statusClass}"></span>
+                            <strong>${filename}</strong> - ${status}
+                            <br><small>Classes: ${classes}</small>
+                        </div>
+                    `;
+                });
+                
+                debugDiv.innerHTML = html;
+            }
+        }
+
+        function updateStateInfo() {
+            const stateDiv = document.getElementById('state-info');
+            
+            if (typeof GenerationExperience === 'undefined') {
+                stateDiv.innerHTML = '<p style="color: red;">❌ GenerationExperience class not available</p>';
+                return;
+            }
+            
+            // Try to find existing instance
+            if (window.app && window.app.generationExperience) {
+                const ge = window.app.generationExperience;
+                stateDiv.innerHTML = `
+                    <p><strong>✅ GenerationExperience instance found</strong></p>
+                    <p>Active: ${ge.isActive}</p>
+                    <p>Current Step: ${ge.currentStep}/${ge.totalSteps}</p>
+                    <p>Files Container: ${ge.filesContainer ? 'Found' : 'Not Found'}</p>
+                `;
+            } else {
+                stateDiv.innerHTML = '<p style="color: orange;">⚠️ No active GenerationExperience instance found</p>';
+            }
+        }
+
+        function startMonitoring() {
+            console.log('🔍 Starting file container monitoring...');
+            
+            if (monitoringInterval) {
+                clearInterval(monitoringInterval);
+            }
+            
+            monitoringInterval = setInterval(() => {
+                updateContainerDebug();
+                updateStateInfo();
+            }, 500);
+            
+            console.log('✅ Monitoring started (updates every 500ms)');
+        }
+
+        function stopMonitoring() {
+            if (monitoringInterval) {
+                clearInterval(monitoringInterval);
+                monitoringInterval = null;
+                console.log('⏹️ Monitoring stopped');
+            }
+        }
+
+        function createTestFile(filename, icon) {
+            console.log('🧪 Creating test file:', filename);
+            
+            const container = document.getElementById('generation-files');
+            if (!container) {
+                console.error('❌ generation-files container not found!');
+                return;
+            }
+            
+            // Check if file already exists
+            const existing = container.querySelector(`[data-filename="${filename}"]`);
+            if (existing) {
+                console.log('⚠️ File already exists, removing first');
+                existing.remove();
+            }
+            
+            // Create file element
+            const fileElement = document.createElement('div');
+            fileElement.className = 'generation-file-item';
+            fileElement.setAttribute('data-filename', filename);
+            fileElement.innerHTML = `
+                <i data-lucide="${icon}"></i>
+                <div class="generation-file-info">
+                    <span class="generation-file-name">${filename}</span>
+                    <span class="generation-file-stage">Test Stage</span>
+                </div>
+                <span class="generation-file-status">Creating...</span>
+            `;
+            
+            container.appendChild(fileElement);
+            console.log('✅ Test file created:', filename);
+            
+            // Simulate animation
+            setTimeout(() => {
+                fileElement.classList.add('creating');
+                console.log('🎬 Animation started for:', filename);
+            }, 100);
+            
+            setTimeout(() => {
+                fileElement.classList.remove('creating');
+                fileElement.classList.add('complete');
+                const status = fileElement.querySelector('.generation-file-status');
+                if (status) {
+                    status.textContent = 'Complete';
+                }
+                console.log('✅ File marked complete:', filename);
+            }, 2000);
+        }
+
+        function clearTestFiles() {
+            const container = document.getElementById('generation-files');
+            if (container) {
+                container.innerHTML = '';
+                console.log('🗑️ All test files cleared');
+            }
+        }
+
+        function simulateGeneration() {
+            console.log('🎭 Simulating generation process...');
+            
+            clearTestFiles();
+            
+            // Simulate the actual generation sequence
+            setTimeout(() => createTestFile('script.js', 'code'), 500);
+            setTimeout(() => createTestFile('styles.css', 'palette'), 2000);
+            setTimeout(() => createTestFile('index.html', 'file-text'), 4000);
+            
+            console.log('🎭 Generation simulation started');
+        }
+
+        function clearDebug() {
+            consoleOutput.innerHTML = 'Debug console cleared...\n';
+        }
+
+        // Auto-start monitoring
+        window.addEventListener('load', () => {
+            console.log('🔍 File Display Debug Test loaded');
+            updateContainerDebug();
+            updateStateInfo();
+            startMonitoring();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Key Persistence Debug - OneShot AI</title>
+    <style>
+        body {
+            padding: 2rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            margin: 0.5rem;
+        }
+        .btn:hover { background: #2563eb; }
+        .btn.success { background: #10b981; }
+        .btn.danger { background: #ef4444; }
+        
+        .test-results {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+        
+        .test-pass { color: #059669; font-weight: bold; }
+        .test-fail { color: #dc2626; font-weight: bold; }
+        .test-info { color: #3b82f6; font-weight: bold; }
+        
+        .issue-summary {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+        
+        .console-output {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        
+        .api-key-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            margin: 0.5rem 0;
+        }
+        
+        .storage-info {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 API Key Persistence Debug - OneShot AI</h1>
+        <p>This test debugs the API key persistence issue to identify why keys are not being saved between browser sessions.</p>
+
+        <div class="issue-summary">
+            <h3>🚨 Issue Being Debugged</h3>
+            <ul>
+                <li><strong>Problem:</strong> API key is lost when page is refreshed or browser is closed/reopened</li>
+                <li><strong>Expected:</strong> API key should persist in localStorage with encryption</li>
+                <li><strong>Impact:</strong> Users must re-enter API key every session</li>
+                <li><strong>Previous Fixes:</strong> Enhanced encryption/decryption with fallback mechanisms</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h2>🔍 Storage Investigation</h2>
+            <p>Check what's actually stored in localStorage:</p>
+            
+            <button class="btn" onclick="checkLocalStorage()">Check localStorage</button>
+            <button class="btn" onclick="clearLocalStorage()">Clear localStorage</button>
+            <button class="btn danger" onclick="inspectStorageKeys()">Inspect Storage Keys</button>
+            
+            <div id="storage-info" class="storage-info">
+                Click "Check localStorage" to see current storage state...
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>💾 Save/Retrieve Test</h2>
+            <p>Test the complete save and retrieve flow:</p>
+            
+            <div>
+                <label for="test-api-key">Test API Key:</label>
+                <input type="password" id="test-api-key" class="api-key-input" placeholder="sk-test123456789..." value="sk-test123456789abcdef">
+            </div>
+            
+            <button class="btn success" onclick="testSaveApiKey()">Test Save API Key</button>
+            <button class="btn" onclick="testRetrieveApiKey()">Test Retrieve API Key</button>
+            <button class="btn" onclick="testFullFlow()">Test Full Save/Retrieve Flow</button>
+            
+            <div id="save-retrieve-results" class="test-results">
+                <p>Ready to test save/retrieve flow...</p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🔄 Application Flow Test</h2>
+            <p>Test the actual application initialization and settings flow:</p>
+            
+            <button class="btn success" onclick="testAppInitialization()">Test App Initialization</button>
+            <button class="btn" onclick="testSettingsFlow()">Test Settings Save Flow</button>
+            <button class="btn danger" onclick="simulatePageReload()">Simulate Page Reload</button>
+            
+            <div id="app-flow-results" class="test-results">
+                <p>Ready to test application flow...</p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🧪 Encryption/Decryption Test</h2>
+            <p>Test the encryption and decryption mechanisms:</p>
+            
+            <button class="btn" onclick="testEncryption()">Test Encryption</button>
+            <button class="btn" onclick="testDecryption()">Test Decryption</button>
+            <button class="btn" onclick="testFallbackMechanisms()">Test Fallback Mechanisms</button>
+            
+            <div id="encryption-results" class="test-results">
+                <p>Ready to test encryption/decryption...</p>
+            </div>
+        </div>
+
+        <h3>Debug Console:</h3>
+        <div id="console-output" class="console-output">API key persistence debug console ready...</div>
+    </div>
+
+    <script type="module">
+        // Capture console output
+        const consoleOutput = document.getElementById('console-output');
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        function addToConsole(type, ...args) {
+            const timestamp = new Date().toLocaleTimeString();
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            
+            const color = type === 'error' ? 'color: #ef4444; font-weight: bold;' : 
+                         type === 'warn' ? 'color: #f59e0b;' : 'color: #f9fafb;';
+            
+            consoleOutput.innerHTML += `<span style="${color}">[${timestamp}] ${type.toUpperCase()}: ${message}</span>\n`;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+        
+        console.log = (...args) => {
+            originalConsoleLog(...args);
+            addToConsole('log', ...args);
+        };
+        
+        console.error = (...args) => {
+            originalConsoleError(...args);
+            addToConsole('error', ...args);
+        };
+        
+        console.warn = (...args) => {
+            originalConsoleWarn(...args);
+            addToConsole('warn', ...args);
+        };
+
+        // Import modules
+        let storage, aiIntegration, STORAGE_KEYS;
+        
+        try {
+            const storageModule = await import('./js/utils/storage.js');
+            storage = new storageModule.default();
+            
+            const constantsModule = await import('./js/utils/constants.js');
+            STORAGE_KEYS = constantsModule.STORAGE_KEYS;
+            
+            const aiModule = await import('./js/modules/aiIntegration.js');
+            aiIntegration = new aiModule.default();
+            
+            console.log('✅ Modules loaded successfully');
+        } catch (error) {
+            console.error('❌ Failed to load modules:', error);
+        }
+
+        // Test functions
+        window.checkLocalStorage = function() {
+            console.log('🔍 Checking localStorage contents...');
+            
+            const storageInfo = document.getElementById('storage-info');
+            
+            let html = '<h4>localStorage Contents:</h4>';
+            
+            // Check for API key
+            const apiKeyStored = localStorage.getItem(STORAGE_KEYS.API_KEY);
+            html += `<p><strong>API Key Storage Key:</strong> ${STORAGE_KEYS.API_KEY}</p>`;
+            html += `<p><strong>API Key Stored:</strong> ${apiKeyStored ? 'Yes' : 'No'}</p>`;
+            
+            if (apiKeyStored) {
+                html += `<p><strong>Stored Value Length:</strong> ${apiKeyStored.length} characters</p>`;
+                html += `<p><strong>Stored Value Preview:</strong> ${apiKeyStored.substring(0, 50)}${apiKeyStored.length > 50 ? '...' : ''}</p>`;
+                
+                // Try to determine if it's encrypted or base64
+                try {
+                    const parsed = JSON.parse(atob(apiKeyStored));
+                    if (parsed.encrypted && parsed.iv && parsed.key) {
+                        html += `<p><strong>Format:</strong> Encrypted (has encrypted, iv, key fields)</p>`;
+                    } else {
+                        html += `<p><strong>Format:</strong> Unknown JSON structure</p>`;
+                    }
+                } catch (e) {
+                    try {
+                        const decoded = atob(apiKeyStored);
+                        if (decoded.startsWith('sk-')) {
+                            html += `<p><strong>Format:</strong> Base64 encoded API key</p>`;
+                        } else {
+                            html += `<p><strong>Format:</strong> Base64 encoded (unknown content)</p>`;
+                        }
+                    } catch (e2) {
+                        html += `<p><strong>Format:</strong> Plain text or unknown encoding</p>`;
+                    }
+                }
+            }
+            
+            // Check all localStorage keys
+            html += '<h4>All localStorage Keys:</h4>';
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                const value = localStorage.getItem(key);
+                html += `<p><strong>${key}:</strong> ${value ? value.substring(0, 30) + (value.length > 30 ? '...' : '') : 'null'}</p>`;
+            }
+            
+            storageInfo.innerHTML = html;
+        };
+
+        window.testSaveApiKey = async function() {
+            console.log('💾 Testing API key save...');
+            
+            const resultsDiv = document.getElementById('save-retrieve-results');
+            const testApiKey = document.getElementById('test-api-key').value;
+            
+            if (!testApiKey) {
+                resultsDiv.innerHTML = '<p class="test-fail">❌ Please enter a test API key</p>';
+                return;
+            }
+            
+            resultsDiv.innerHTML = '<p class="test-info">🔄 Testing API key save...</p>';
+            
+            try {
+                console.log('🔐 Calling storage.saveApiKey()...');
+                await storage.saveApiKey(testApiKey);
+                
+                // Check if it was actually saved
+                const storedValue = localStorage.getItem(STORAGE_KEYS.API_KEY);
+                
+                if (storedValue) {
+                    resultsDiv.innerHTML = `
+                        <p class="test-pass">✅ API key saved successfully</p>
+                        <p><strong>Stored Value Length:</strong> ${storedValue.length} characters</p>
+                        <p><strong>Storage Key Used:</strong> ${STORAGE_KEYS.API_KEY}</p>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = '<p class="test-fail">❌ API key was not saved to localStorage</p>';
+                }
+                
+            } catch (error) {
+                console.error('Save test failed:', error);
+                resultsDiv.innerHTML = `
+                    <p class="test-fail">❌ Save test failed:</p>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        };
+
+        window.testRetrieveApiKey = async function() {
+            console.log('🔍 Testing API key retrieval...');
+            
+            const resultsDiv = document.getElementById('save-retrieve-results');
+            resultsDiv.innerHTML = '<p class="test-info">🔄 Testing API key retrieval...</p>';
+            
+            try {
+                console.log('🔐 Calling storage.getApiKey()...');
+                const retrievedKey = await storage.getApiKey();
+                
+                if (retrievedKey) {
+                    resultsDiv.innerHTML = `
+                        <p class="test-pass">✅ API key retrieved successfully</p>
+                        <p><strong>Retrieved Key Length:</strong> ${retrievedKey.length} characters</p>
+                        <p><strong>Key Preview:</strong> ${retrievedKey.substring(0, 10)}...</p>
+                        <p><strong>Starts with sk-:</strong> ${retrievedKey.startsWith('sk-') ? 'Yes' : 'No'}</p>
+                    `;
+                } else {
+                    resultsDiv.innerHTML = '<p class="test-fail">❌ No API key retrieved (returned null/undefined)</p>';
+                }
+                
+            } catch (error) {
+                console.error('Retrieve test failed:', error);
+                resultsDiv.innerHTML = `
+                    <p class="test-fail">❌ Retrieve test failed:</p>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        };
+
+        window.testFullFlow = async function() {
+            console.log('🔄 Testing full save/retrieve flow...');
+            
+            const resultsDiv = document.getElementById('save-retrieve-results');
+            const testApiKey = document.getElementById('test-api-key').value;
+            
+            if (!testApiKey) {
+                resultsDiv.innerHTML = '<p class="test-fail">❌ Please enter a test API key</p>';
+                return;
+            }
+            
+            resultsDiv.innerHTML = '<p class="test-info">🔄 Testing full save/retrieve flow...</p>';
+            
+            try {
+                // Step 1: Save
+                console.log('Step 1: Saving API key...');
+                await storage.saveApiKey(testApiKey);
+                
+                // Step 2: Retrieve
+                console.log('Step 2: Retrieving API key...');
+                const retrievedKey = await storage.getApiKey();
+                
+                // Step 3: Compare
+                console.log('Step 3: Comparing keys...');
+                const matches = retrievedKey === testApiKey;
+                
+                let html = '<h4>Full Flow Test Results:</h4>';
+                html += `<p><strong>Original Key:</strong> ${testApiKey.substring(0, 10)}... (${testApiKey.length} chars)</p>`;
+                html += `<p><strong>Retrieved Key:</strong> ${retrievedKey ? retrievedKey.substring(0, 10) + '...' : 'null'} (${retrievedKey ? retrievedKey.length : 0} chars)</p>`;
+                html += `<p><strong>Keys Match:</strong> ${matches ? '✅ Yes' : '❌ No'}</p>`;
+                
+                if (matches) {
+                    html += '<p class="test-pass"><strong>🎉 Full flow test PASSED!</strong></p>';
+                } else {
+                    html += '<p class="test-fail"><strong>❌ Full flow test FAILED!</strong></p>';
+                }
+                
+                resultsDiv.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Full flow test failed:', error);
+                resultsDiv.innerHTML = `
+                    <p class="test-fail">❌ Full flow test failed:</p>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        };
+
+        window.testAppInitialization = async function() {
+            console.log('🚀 Testing application initialization...');
+            
+            const resultsDiv = document.getElementById('app-flow-results');
+            resultsDiv.innerHTML = '<p class="test-info">🔄 Testing app initialization...</p>';
+            
+            try {
+                // Test aiIntegration.init()
+                console.log('🔐 Calling aiIntegration.init()...');
+                await aiIntegration.init();
+                
+                const hasApiKey = aiIntegration.hasApiKey();
+                const currentApiKey = aiIntegration.getApiKey();
+                
+                let html = '<h4>App Initialization Test Results:</h4>';
+                html += `<p><strong>AI Integration Initialized:</strong> ${aiIntegration.isInitialized ? '✅ Yes' : '❌ No'}</p>`;
+                html += `<p><strong>Has API Key:</strong> ${hasApiKey ? '✅ Yes' : '❌ No'}</p>`;
+                html += `<p><strong>Current API Key:</strong> ${currentApiKey ? currentApiKey.substring(0, 10) + '...' : 'null'}</p>`;
+                
+                if (hasApiKey && currentApiKey) {
+                    html += '<p class="test-pass"><strong>✅ App initialization loaded API key successfully!</strong></p>';
+                } else {
+                    html += '<p class="test-fail"><strong>❌ App initialization did not load API key</strong></p>';
+                }
+                
+                resultsDiv.innerHTML = html;
+                
+            } catch (error) {
+                console.error('App initialization test failed:', error);
+                resultsDiv.innerHTML = `
+                    <p class="test-fail">❌ App initialization test failed:</p>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        };
+
+        window.clearLocalStorage = function() {
+            console.log('🗑️ Clearing localStorage...');
+            localStorage.clear();
+            checkLocalStorage();
+        };
+
+        // Initialize
+        window.addEventListener('load', () => {
+            console.log('🔐 API Key Persistence Debug Test loaded');
+            console.log('🎯 Ready to debug API key persistence issues');
+            
+            // Auto-check localStorage on load
+            setTimeout(() => {
+                if (typeof checkLocalStorage === 'function') {
+                    checkLocalStorage();
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

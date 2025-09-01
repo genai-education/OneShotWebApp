@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Button Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 2rem;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            margin: 0.5rem;
+            border: 1px solid #ccc;
+            background: #f0f0f0;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .btn:hover {
+            background: #e0e0e0;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 90%;
+        }
+        .modal-close {
+            float: right;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        #app-interface {
+            display: none;
+            padding: 2rem;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Simple Button Test</h1>
+    
+    <div>
+        <button class="btn" id="get-started-btn">Get Started</button>
+        <button class="btn" id="demo-btn">View Demo</button>
+        <button class="btn" id="settings-btn">Settings</button>
+        <button class="btn" id="new-project-btn">New Project</button>
+        <button class="btn" id="generate-btn">Generate App</button>
+    </div>
+    
+    <div id="console-output">
+        <h3>Console Output:</h3>
+        <div id="log"></div>
+    </div>
+    
+    <!-- Settings Modal -->
+    <div class="modal" id="settings-modal">
+        <div class="modal-content">
+            <button class="modal-close">&times;</button>
+            <h2>Settings</h2>
+            <p>This is the settings modal.</p>
+            <button class="btn">Test Button</button>
+        </div>
+    </div>
+    
+    <!-- App Interface -->
+    <div id="app-interface">
+        <h2>App Interface</h2>
+        <p>This is the main application interface.</p>
+    </div>
+
+    <script>
+        // Simple logging function
+        function log(message) {
+            console.log(message);
+            const logDiv = document.getElementById('log');
+            logDiv.innerHTML += '<div>' + message + '</div>';
+        }
+        
+        // Simple app class
+        class SimpleApp {
+            constructor() {
+                log('SimpleApp constructor called');
+                this.setupEventListeners();
+            }
+            
+            setupEventListeners() {
+                log('Setting up event listeners...');
+                
+                // Get started button
+                const getStartedBtn = document.getElementById('get-started-btn');
+                log('Get started button found: ' + !!getStartedBtn);
+                if (getStartedBtn) {
+                    getStartedBtn.addEventListener('click', (e) => {
+                        log('Get started button clicked');
+                        this.showAppInterface();
+                    });
+                }
+                
+                // Demo button
+                const demoBtn = document.getElementById('demo-btn');
+                log('Demo button found: ' + !!demoBtn);
+                if (demoBtn) {
+                    demoBtn.addEventListener('click', (e) => {
+                        log('Demo button clicked');
+                        this.showDemo();
+                    });
+                }
+                
+                // Settings button
+                const settingsBtn = document.getElementById('settings-btn');
+                log('Settings button found: ' + !!settingsBtn);
+                if (settingsBtn) {
+                    settingsBtn.addEventListener('click', (e) => {
+                        log('Settings button clicked');
+                        this.showSettings();
+                    });
+                }
+                
+                // Other buttons
+                const newProjectBtn = document.getElementById('new-project-btn');
+                if (newProjectBtn) {
+                    newProjectBtn.addEventListener('click', () => {
+                        log('New project button clicked');
+                    });
+                }
+                
+                const generateBtn = document.getElementById('generate-btn');
+                if (generateBtn) {
+                    generateBtn.addEventListener('click', () => {
+                        log('Generate button clicked');
+                    });
+                }
+                
+                // Modal close button
+                const modalClose = document.querySelector('.modal-close');
+                if (modalClose) {
+                    modalClose.addEventListener('click', () => {
+                        log('Modal close button clicked');
+                        this.closeModal();
+                    });
+                }
+            }
+            
+            showAppInterface() {
+                log('showAppInterface called');
+                const appInterface = document.getElementById('app-interface');
+                if (appInterface) {
+                    appInterface.style.display = 'block';
+                    log('App interface shown');
+                }
+            }
+            
+            showDemo() {
+                log('showDemo called');
+                this.showAppInterface();
+            }
+            
+            showSettings() {
+                log('showSettings called');
+                const modal = document.getElementById('settings-modal');
+                if (modal) {
+                    modal.classList.add('active');
+                    log('Settings modal shown');
+                }
+            }
+            
+            closeModal() {
+                log('closeModal called');
+                const modal = document.getElementById('settings-modal');
+                if (modal) {
+                    modal.classList.remove('active');
+                    log('Modal closed');
+                }
+            }
+        }
+        
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            log('DOM loaded, initializing SimpleApp...');
+            window.simpleApp = new SimpleApp();
+        });
+    </script>
+</body>
+</html>

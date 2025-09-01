@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Response Parsing Fix Test - OneShot AI</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <style>
+        body {
+            padding: 2rem;
+            background: var(--color-gray-50);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .test-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+        }
+        .test-result {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .test-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+        .test-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+        .test-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-right: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .btn:hover {
+            background: #2563eb;
+        }
+        .btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        .response-sample {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .console-output {
+            background: #1f2937;
+            color: #f9fafb;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🔍 Response Parsing Fix Test</h1>
+        <p>This test verifies that the enhanced OpenAI API response parsing can handle various response formats and provide detailed error information.</p>
+
+        <div class="test-section">
+            <h2>Valid Response Parsing Test</h2>
+            <p>Testing extraction from a properly formatted OpenAI API response.</p>
+            
+            <button class="btn" onclick="testValidResponse()">Test Valid Response</button>
+            <div id="valid-response-result" class="test-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Invalid Response Format Tests</h2>
+            <p>Testing various invalid response formats to ensure proper error handling.</p>
+            
+            <button class="btn" onclick="testInvalidResponses()">Test Invalid Responses</button>
+            <div id="invalid-response-result" class="test-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Edge Case Response Tests</h2>
+            <p>Testing edge cases like empty content, different response structures, etc.</p>
+            
+            <button class="btn" onclick="testEdgeCases()">Test Edge Cases</button>
+            <div id="edge-case-result" class="test-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Response Structure Analysis</h2>
+            <p>Testing the new response structure logging functionality.</p>
+            
+            <button class="btn" onclick="testResponseStructureAnalysis()">Test Structure Analysis</button>
+            <div id="structure-analysis-result" class="test-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Console Output</h2>
+            <p>Real-time console output from the tests (check browser console for full details).</p>
+            <div id="console-output" class="console-output">Console output will appear here...</div>
+        </div>
+    </div>
+
+    <!-- Import modules -->
+    <script type="module">
+        import AIIntegration from './js/modules/aiIntegration.js';
+
+        // Make modules available globally for testing
+        window.AIIntegration = AIIntegration;
+        window.aiIntegration = new AIIntegration();
+
+        // Capture console output
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        const consoleOutput = document.getElementById('console-output');
+        
+        function addToConsoleOutput(type, ...args) {
+            const timestamp = new Date().toLocaleTimeString();
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            
+            consoleOutput.innerHTML += `<div style="color: ${
+                type === 'error' ? '#ef4444' : 
+                type === 'warn' ? '#f59e0b' : '#10b981'
+            };">[${timestamp}] ${type.toUpperCase()}: ${message}</div>`;
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+        
+        console.log = (...args) => {
+            originalConsoleLog(...args);
+            addToConsoleOutput('log', ...args);
+        };
+        
+        console.error = (...args) => {
+            originalConsoleError(...args);
+            addToConsoleOutput('error', ...args);
+        };
+        
+        console.warn = (...args) => {
+            originalConsoleWarn(...args);
+            addToConsoleOutput('warn', ...args);
+        };
+
+        console.log('Response parsing test modules loaded successfully');
+    </script>
+
+    <script>
+        function showResult(elementId, content, type = 'success') {
+            const element = document.getElementById(elementId);
+            element.className = `test-result test-${type}`;
+            element.innerHTML = content;
+            element.style.display = 'block';
+        }
+
+        function testValidResponse() {
+            console.log('=== Testing Valid Response Parsing ===');
+            
+            try {
+                // Simulate a valid OpenAI API response
+                const validResponse = {
+                    id: "chatcmpl-test123",
+                    object: "chat.completion",
+                    created: Date.now(),
+                    model: "gpt-5",
+                    choices: [
+                        {
+                            index: 0,
+                            message: {
+                                role: "assistant",
+                                content: "This is a test response from the AI model. The content extraction should work correctly."
+                            },
+                            finish_reason: "stop"
+                        }
+                    ],
+                    usage: {
+                        prompt_tokens: 10,
+                        completion_tokens: 20,
+                        total_tokens: 30
+                    }
+                };
+
+                const extractedContent = window.aiIntegration.extractContent(validResponse);
+                
+                let html = '<h3>✅ Valid Response Test Results:</h3>';
+                html += '<div class="response-sample">' + JSON.stringify(validResponse, null, 2) + '</div>';
+                html += `<p><strong>Extracted Content:</strong> "${extractedContent}"</p>`;
+                html += '<p>✅ Successfully extracted content from valid response format</p>';
+                
+                showResult('valid-response-result', html, 'success');
+                
+            } catch (error) {
+                console.error('Valid response test failed:', error);
+                showResult('valid-response-result', `❌ Unexpected error: ${error.message}`, 'error');
+            }
+        }
+
+        function testInvalidResponses() {
+            console.log('=== Testing Invalid Response Handling ===');
+            
+            const invalidResponses = [
+                {
+                    name: "Null Response",
+                    response: null,
+                    expectedError: "No response received"
+                },
+                {
+                    name: "Non-Object Response",
+                    response: "invalid string response",
+                    expectedError: "Invalid response type"
+                },
+                {
+                    name: "Missing Choices",
+                    response: { id: "test", object: "chat.completion" },
+                    expectedError: "missing choices array"
+                },
+                {
+                    name: "Empty Choices Array",
+                    response: { choices: [] },
+                    expectedError: "choices array is empty"
+                },
+                {
+                    name: "Choice Missing Message",
+                    response: { choices: [{ index: 0 }] },
+                    expectedError: "no content found"
+                },
+                {
+                    name: "API Error Response",
+                    response: { 
+                        error: { 
+                            message: "Invalid API key", 
+                            type: "invalid_request_error" 
+                        } 
+                    },
+                    expectedError: "AI service error"
+                }
+            ];
+
+            let html = '<h3>Invalid Response Test Results:</h3>';
+            let allTestsPassed = true;
+
+            invalidResponses.forEach(test => {
+                try {
+                    console.log(`Testing: ${test.name}`);
+                    window.aiIntegration.extractContent(test.response);
+                    
+                    // If we get here, the test failed (should have thrown an error)
+                    html += `<p>❌ <strong>${test.name}:</strong> Expected error but got success</p>`;
+                    allTestsPassed = false;
+                    
+                } catch (error) {
+                    const errorMatches = error.message.toLowerCase().includes(test.expectedError.toLowerCase());
+                    if (errorMatches) {
+                        html += `<p>✅ <strong>${test.name}:</strong> Correctly caught error - ${error.message}</p>`;
+                    } else {
+                        html += `<p>⚠️ <strong>${test.name}:</strong> Caught error but message unexpected - ${error.message}</p>`;
+                        allTestsPassed = false;
+                    }
+                }
+            });
+
+            if (allTestsPassed) {
+                html += '<p>🎉 <strong>All invalid response tests passed!</strong></p>';
+                showResult('invalid-response-result', html, 'success');
+            } else {
+                html += '<p>⚠️ <strong>Some tests had unexpected results</strong></p>';
+                showResult('invalid-response-result', html, 'warning');
+            }
+        }
+
+        function testEdgeCases() {
+            console.log('=== Testing Edge Cases ===');
+            
+            const edgeCases = [
+                {
+                    name: "Empty Content",
+                    response: { choices: [{ message: { content: "" } }] },
+                    shouldSucceed: false
+                },
+                {
+                    name: "Whitespace Only Content",
+                    response: { choices: [{ message: { content: "   \n\t   " } }] },
+                    shouldSucceed: false
+                },
+                {
+                    name: "Legacy Text Format",
+                    response: { choices: [{ text: "Legacy format content" }] },
+                    shouldSucceed: true
+                },
+                {
+                    name: "Streaming Delta Format",
+                    response: { choices: [{ delta: { content: "Streaming content" } }] },
+                    shouldSucceed: true
+                },
+                {
+                    name: "Direct Content Field",
+                    response: { choices: [{ content: "Direct content field" }] },
+                    shouldSucceed: true
+                },
+                {
+                    name: "Non-String Content",
+                    response: { choices: [{ message: { content: 12345 } }] },
+                    shouldSucceed: true // Should convert to string
+                }
+            ];
+
+            let html = '<h3>Edge Case Test Results:</h3>';
+            let allTestsPassed = true;
+
+            edgeCases.forEach(test => {
+                try {
+                    console.log(`Testing edge case: ${test.name}`);
+                    const result = window.aiIntegration.extractContent(test.response);
+                    
+                    if (test.shouldSucceed) {
+                        html += `<p>✅ <strong>${test.name}:</strong> Success - "${result}"</p>`;
+                    } else {
+                        html += `<p>❌ <strong>${test.name}:</strong> Expected failure but got success - "${result}"</p>`;
+                        allTestsPassed = false;
+                    }
+                    
+                } catch (error) {
+                    if (!test.shouldSucceed) {
+                        html += `<p>✅ <strong>${test.name}:</strong> Correctly failed - ${error.message}</p>`;
+                    } else {
+                        html += `<p>❌ <strong>${test.name}:</strong> Unexpected failure - ${error.message}</p>`;
+                        allTestsPassed = false;
+                    }
+                }
+            });
+
+            if (allTestsPassed) {
+                html += '<p>🎉 <strong>All edge case tests passed!</strong></p>';
+                showResult('edge-case-result', html, 'success');
+            } else {
+                html += '<p>⚠️ <strong>Some edge case tests had unexpected results</strong></p>';
+                showResult('edge-case-result', html, 'warning');
+            }
+        }
+
+        function testResponseStructureAnalysis() {
+            console.log('=== Testing Response Structure Analysis ===');
+            
+            try {
+                const testResponses = [
+                    {
+                        name: "Standard Response",
+                        response: {
+                            choices: [{ message: { content: "Test content" } }]
+                        }
+                    },
+                    {
+                        name: "Complex Response",
+                        response: {
+                            id: "test",
+                            choices: [
+                                { 
+                                    message: { 
+                                        role: "assistant", 
+                                        content: "Complex response" 
+                                    },
+                                    finish_reason: "stop"
+                                }
+                            ],
+                            usage: { total_tokens: 50 }
+                        }
+                    },
+                    {
+                        name: "Error Response",
+                        response: {
+                            error: {
+                                message: "Test error",
+                                code: "test_error"
+                            }
+                        }
+                    }
+                ];
+
+                let html = '<h3>Response Structure Analysis Results:</h3>';
+                
+                testResponses.forEach(test => {
+                    html += `<h4>${test.name}:</h4>`;
+                    html += '<div class="response-sample">' + JSON.stringify(test.response, null, 2) + '</div>';
+                    
+                    // This will trigger the logging
+                    window.aiIntegration.logResponseStructure(test.response);
+                });
+
+                html += '<p>✅ Structure analysis completed. Check console output above for detailed logs.</p>';
+                showResult('structure-analysis-result', html, 'success');
+                
+            } catch (error) {
+                console.error('Structure analysis test failed:', error);
+                showResult('structure-analysis-result', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-run valid response test on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                console.log('Auto-running valid response test...');
+                testValidResponse();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

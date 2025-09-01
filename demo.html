@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneShot AI - Interactive Demo</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            line-height: 1.6;
+            background: #f8f9fa;
+        }
+        
+        .demo-header {
+            text-align: center;
+            background: white;
+            padding: 3rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .demo-header h1 {
+            color: #2563eb;
+            margin-bottom: 1rem;
+            font-size: 2.5rem;
+        }
+        
+        .demo-header p {
+            color: #6b7280;
+            font-size: 1.125rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .demo-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .demo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+        }
+        
+        .demo-card h3 {
+            color: #1f2937;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .demo-card .icon {
+            font-size: 1.5rem;
+        }
+        
+        .demo-card p {
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+        }
+        
+        .demo-button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background 0.2s ease;
+            width: 100%;
+        }
+        
+        .demo-button:hover {
+            background: #1d4ed8;
+        }
+        
+        .demo-button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        .feature-showcase {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .feature-showcase h2 {
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .feature-item .check {
+            color: #10b981;
+            font-weight: bold;
+        }
+        
+        .demo-footer {
+            text-align: center;
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .demo-footer h3 {
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+        
+        .demo-footer p {
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+        }
+        
+        .demo-footer .demo-button {
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+        
+        .status-indicator.ready {
+            background: #10b981;
+        }
+        
+        .status-indicator.loading {
+            background: #f59e0b;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .status-indicator.error {
+            background: #ef4444;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .demo-preview {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-top: 2rem;
+        }
+        
+        .demo-preview h3 {
+            color: #1f2937;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .preview-container {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f9fafb;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .preview-placeholder {
+            text-align: center;
+            color: #6b7280;
+        }
+        
+        .preview-iframe {
+            width: 100%;
+            height: 400px;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-header">
+        <h1>🚀 OneShot AI Demo</h1>
+        <p>Experience the power of transforming Product Requirements Documents into fully functional web applications. This interactive demo showcases all features without requiring an API key.</p>
+    </div>
+    
+    <div class="demo-grid">
+        <div class="demo-card">
+            <h3>
+                <span class="icon">📄</span>
+                File Upload & Parsing
+            </h3>
+            <p>Upload a PRD and watch as it gets parsed into structured content with automatic feature extraction and outline generation.</p>
+            <button class="demo-button" onclick="demoFileUpload()">
+                <span class="status-indicator ready"></span>
+                Try File Upload Demo
+            </button>
+        </div>
+        
+        <div class="demo-card">
+            <h3>
+                <span class="icon">🎨</span>
+                UI Components
+            </h3>
+            <p>Explore the modern, accessible user interface with responsive design, toast notifications, and interactive elements.</p>
+            <button class="demo-button" onclick="demoUIComponents()">
+                <span class="status-indicator ready"></span>
+                Test UI Components
+            </button>
+        </div>
+        
+        <div class="demo-card">
+            <h3>
+                <span class="icon">⚡</span>
+                Mock Generation
+            </h3>
+            <p>See the complete generation workflow with realistic progress indicators and mock file creation (no API key required).</p>
+            <button class="demo-button" onclick="demoGeneration()">
+                <span class="status-indicator ready"></span>
+                Run Mock Generation
+            </button>
+        </div>
+        
+        <div class="demo-card">
+            <h3>
+                <span class="icon">👁️</span>
+                Live Preview
+            </h3>
+            <p>Experience the live preview functionality with device switching and real-time updates of generated applications.</p>
+            <button class="demo-button" onclick="demoPreview()">
+                <span class="status-indicator ready"></span>
+                Show Live Preview
+            </button>
+        </div>
+        
+        <div class="demo-card">
+            <h3>
+                <span class="icon">💾</span>
+                Storage & Export
+            </h3>
+            <p>Test local storage capabilities, project persistence, and file export functionality.</p>
+            <button class="demo-button" onclick="demoStorage()">
+                <span class="status-indicator ready"></span>
+                Test Storage
+            </button>
+        </div>
+        
+        <div class="demo-card">
+            <h3>
+                <span class="icon">🔧</span>
+                Settings & Config
+            </h3>
+            <p>Explore the settings panel, API key configuration, and user preferences management.</p>
+            <button class="demo-button" onclick="demoSettings()">
+                <span class="status-indicator ready"></span>
+                Open Settings
+            </button>
+        </div>
+    </div>
+    
+    <div class="feature-showcase">
+        <h2>✨ Key Features Demonstrated</h2>
+        <div class="feature-list">
+            <div class="feature-item">
+                <span class="check">✓</span>
+                <span>100% Client-Side Processing</span>
+            </div>
+            <div class="feature-item">
+                <span class="check">✓</span>
+                <span>Drag & Drop File Upload</span>
+            </div>
+            <div class="feature-item">
+                <span class="check">✓</span>
+                <span>Markdown Parsing & Analysis</span>
+            </div>
+            <div class="feature-item">
+                <span class="check">✓</span>
+                <span>Feature Extraction</span>
+            </div>
+            <div class="feature-item">
+                <span class="check">✓</span>
+                <span>Sequential Code Generation</span>
+            </div>
+            <div class="feature-item">
+                <span class="check">✓</span>
+                <span>Live Preview with Device Switching</span>
+            </div>
+            <div class="feature-item">
+                <span class="check">✓</span>
+                <span>Project Persistence</span>
+            </div>
+            <div class="feature-item">
+                <span class="check">✓</span>
+                <span>File Export & Download</span>
+            </div>
+            <div class="feature-item">
+                <span class="check">✓</span>
+                <span>Responsive Design</span>
+            </div>
+            <div class="feature-item">
+                <span class="check">✓</span>
+                <span>Accessibility Features</span>
+            </div>
+            <div class="feature-item">
+                <span class="check">✓</span>
+                <span>Privacy-First Architecture</span>
+            </div>
+            <div class="feature-item">
+                <span class="check">✓</span>
+                <span>Modern Web Standards</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="demo-preview" id="demo-preview" style="display: none;">
+        <h3>🖥️ Generated Application Preview</h3>
+        <div class="preview-container">
+            <div class="preview-placeholder">
+                <p>Generated application will appear here</p>
+                <p style="font-size: 0.875rem; color: #9ca3af;">Run the Mock Generation demo to see a preview</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="demo-footer">
+        <h3>🎯 Ready to Try the Full Application?</h3>
+        <p>Launch the complete OneShot AI application to upload your own PRDs and generate real applications with AI assistance.</p>
+        <button class="demo-button" onclick="openFullApp()">
+            Launch OneShot AI Application
+        </button>
+    </div>
+    
+    <script>
+        // Demo functions
+        function demoFileUpload() {
+            showToast('📄 File upload demo: Drag & drop functionality, validation, and parsing simulation', 'info');
+            
+            // Simulate file processing
+            setTimeout(() => {
+                showToast('✅ Demo file processed successfully! Features extracted and outline generated.', 'success');
+            }, 1500);
+        }
+        
+        function demoUIComponents() {
+            showToast('🎨 Testing UI components...', 'info');
+            
+            setTimeout(() => showToast('✅ Success notification example', 'success'), 1000);
+            setTimeout(() => showToast('⚠️ Warning notification example', 'warning'), 2000);
+            setTimeout(() => showToast('❌ Error notification example', 'error'), 3000);
+            setTimeout(() => showToast('ℹ️ Info notification example', 'info'), 4000);
+        }
+        
+        function demoGeneration() {
+            const button = event.target;
+            const indicator = button.querySelector('.status-indicator');
+            
+            button.disabled = true;
+            indicator.className = 'status-indicator loading';
+            button.innerHTML = '<span class="status-indicator loading"></span>Generating...';
+            
+            showToast('⚡ Starting mock generation process...', 'info');
+            
+            const steps = [
+                'Parsing PRD content...',
+                'Analyzing requirements...',
+                'Generating HTML structure...',
+                'Creating CSS styles...',
+                'Adding JavaScript functionality...',
+                'Optimizing code...',
+                'Finalizing application...'
+            ];
+            
+            let currentStep = 0;
+            const stepInterval = setInterval(() => {
+                if (currentStep < steps.length) {
+                    showToast(`🔄 ${steps[currentStep]}`, 'info');
+                    currentStep++;
+                } else {
+                    clearInterval(stepInterval);
+                    
+                    // Show completion
+                    showToast('🎉 Mock generation complete! Application ready for preview.', 'success');
+                    
+                    // Reset button
+                    button.disabled = false;
+                    indicator.className = 'status-indicator ready';
+                    button.innerHTML = '<span class="status-indicator ready"></span>Run Mock Generation';
+                    
+                    // Show preview
+                    showPreview();
+                }
+            }, 800);
+        }
+        
+        function demoPreview() {
+            showToast('👁️ Opening live preview with device switching capabilities...', 'info');
+            showPreview();
+        }
+        
+        function demoStorage() {
+            showToast('💾 Testing local storage and IndexedDB...', 'info');
+            
+            // Simulate storage operations
+            setTimeout(() => {
+                showToast('✅ Project saved to local storage successfully!', 'success');
+            }, 1000);
+            
+            setTimeout(() => {
+                showToast('📁 File export functionality ready - ZIP download available.', 'info');
+            }, 2000);
+        }
+        
+        function demoSettings() {
+            showToast('🔧 Settings panel would open here with API key configuration, preferences, and theme options.', 'info');
+        }
+        
+        function openFullApp() {
+            window.open('index.html', '_blank');
+        }
+        
+        function showPreview() {
+            const previewSection = document.getElementById('demo-preview');
+            const previewContainer = previewSection.querySelector('.preview-container');
+            
+            previewSection.style.display = 'block';
+            previewSection.scrollIntoView({ behavior: 'smooth' });
+            
+            // Create mock preview
+            previewContainer.innerHTML = `
+                <iframe class="preview-iframe" src="data:text/html,${encodeURIComponent(`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Generated Task Manager</title>
+                        <style>
+                            body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 20px; background: #f5f5f5; }
+                            .container { max-width: 600px; margin: 0 auto; }
+                            .header { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; text-align: center; }
+                            .header h1 { color: #2563eb; margin: 0; }
+                            .task-form { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+                            .form-group { margin-bottom: 15px; }
+                            .form-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+                            .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 4px; box-sizing: border-box; }
+                            .btn { background: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; }
+                            .task-list { background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+                            .task-item { padding: 15px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; gap: 10px; }
+                            .task-item:last-child { border-bottom: none; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="container">
+                            <div class="header">
+                                <h1>📋 Task Management App</h1>
+                                <p>Generated by OneShot AI</p>
+                            </div>
+                            <div class="task-form">
+                                <h3>Add New Task</h3>
+                                <div class="form-group">
+                                    <label>Task Title</label>
+                                    <input type="text" placeholder="Enter task title">
+                                </div>
+                                <div class="form-group">
+                                    <label>Priority</label>
+                                    <select>
+                                        <option>High</option>
+                                        <option>Medium</option>
+                                        <option>Low</option>
+                                    </select>
+                                </div>
+                                <button class="btn">Add Task</button>
+                            </div>
+                            <div class="task-list">
+                                <div class="task-item">
+                                    <input type="checkbox" checked>
+                                    <span style="text-decoration: line-through; opacity: 0.6;">Complete project proposal</span>
+                                </div>
+                                <div class="task-item">
+                                    <input type="checkbox">
+                                    <span>Review code changes</span>
+                                </div>
+                                <div class="task-item">
+                                    <input type="checkbox">
+                                    <span>Update documentation</span>
+                                </div>
+                            </div>
+                        </div>
+                    </body>
+                    </html>
+                `)}" title="Generated Application Preview"></iframe>
+            `;
+        }
+        
+        // Toast notification system
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            const colors = {
+                success: '#10b981',
+                error: '#ef4444',
+                warning: '#f59e0b',
+                info: '#3b82f6'
+            };
+            
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${colors[type] || colors.info};
+                color: white;
+                padding: 12px 16px;
+                border-radius: 8px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+                z-index: 10000;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                font-size: 14px;
+                max-width: 350px;
+                word-wrap: break-word;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            `;
+            
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.style.transform = 'translateX(0)';
+            }, 10);
+            
+            // Remove after delay
+            setTimeout(() => {
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 4000);
+        }
+        
+        // Initialize demo
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                showToast('🎉 Welcome to the OneShot AI Interactive Demo! Click any button to explore features.', 'info');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

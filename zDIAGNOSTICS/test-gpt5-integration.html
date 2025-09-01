@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPT-5 Integration Test - OneShot AI</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <style>
+        body {
+            padding: 2rem;
+            background: var(--color-gray-50);
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .test-section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border: 1px solid var(--color-gray-200);
+            border-radius: 0.5rem;
+        }
+        .test-result {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+        .test-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+        .test-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+        .model-info {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+            color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .model-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .model-card {
+            padding: 1rem;
+            border: 1px solid var(--color-gray-200);
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+        .model-card.default {
+            border-color: var(--color-primary);
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), transparent);
+        }
+        .model-card.default::after {
+            content: "DEFAULT";
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--color-primary);
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🚀 GPT-5 Integration Test</h1>
+        <p>Testing the new GPT-5 model integration in OneShot AI</p>
+
+        <div class="model-info">
+            <h3>✨ GPT-5 is now available!</h3>
+            <p>The latest and most advanced AI model with superior reasoning and creativity capabilities.</p>
+        </div>
+
+        <div class="test-section">
+            <h3>1. Available Models Test</h3>
+            <button class="btn btn-primary" onclick="testAvailableModels()">Test Available Models</button>
+            <div id="models-result" class="test-result" style="display: none;"></div>
+            <div id="models-list" class="model-list"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>2. Default Model Test</h3>
+            <button class="btn btn-primary" onclick="testDefaultModel()">Test Default Model</button>
+            <div id="default-result" class="test-result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>3. Model Configuration Test</h3>
+            <button class="btn btn-primary" onclick="testModelConfig()">Test Model Configuration</button>
+            <div id="config-result" class="test-result" style="display: none;"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>4. Settings Modal Test</h3>
+            <button class="btn btn-primary" onclick="openSettingsModal()">Open Settings Modal</button>
+            <p class="form-help">This will open the settings modal where you can see GPT-5 as the default option.</p>
+        </div>
+
+        <div class="test-section">
+            <h3>5. User Preferences Test</h3>
+            <button class="btn btn-primary" onclick="testUserPreferences()">Test User Preferences</button>
+            <div id="preferences-result" class="test-result" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settings-modal" role="dialog" aria-labelledby="settings-title" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="settings-title">Settings</h2>
+                <button class="modal-close" onclick="closeSettingsModal()">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { AI_MODELS, API_CONFIG } from './js/utils/constants.js';
+        import aiIntegration from './js/modules/aiIntegration.js';
+        import storage from './js/utils/storage.js';
+
+        // Make modules available globally for testing
+        window.AI_MODELS = AI_MODELS;
+        window.API_CONFIG = API_CONFIG;
+        window.aiIntegration = aiIntegration;
+        window.storage = storage;
+
+        // Initialize AI integration
+        await aiIntegration.init();
+
+        // Test functions
+        window.testAvailableModels = function() {
+            const resultDiv = document.getElementById('models-result');
+            const listDiv = document.getElementById('models-list');
+            
+            try {
+                const models = aiIntegration.getAvailableModels();
+                resultDiv.className = 'test-result test-success';
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = `✅ Found ${models.length} available models`;
+                
+                // Display model cards
+                listDiv.innerHTML = models.map(model => `
+                    <div class="model-card ${model.isDefault ? 'default' : ''}">
+                        <h4>${model.name}</h4>
+                        <p style="font-size: 0.8rem; color: var(--color-gray-600);">${model.description}</p>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                resultDiv.className = 'test-result test-error';
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = `❌ Error: ${error.message}`;
+            }
+        };
+
+        window.testDefaultModel = function() {
+            const resultDiv = document.getElementById('default-result');
+            
+            try {
+                const defaultModel = API_CONFIG.openai.defaultModel;
+                const currentModel = aiIntegration.getModel();
+                
+                resultDiv.className = 'test-result test-success';
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `
+                    ✅ Default model: <strong>${defaultModel}</strong><br>
+                    ✅ Current model: <strong>${currentModel}</strong><br>
+                    ${defaultModel === 'gpt-5' ? '🎉 GPT-5 is set as default!' : '⚠️ GPT-5 is not the default'}
+                `;
+                
+            } catch (error) {
+                resultDiv.className = 'test-result test-error';
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = `❌ Error: ${error.message}`;
+            }
+        };
+
+        window.testModelConfig = function() {
+            const resultDiv = document.getElementById('config-result');
+            
+            try {
+                const gpt5Config = aiIntegration.getModelConfig('gpt-5');
+                const gpt4Config = aiIntegration.getModelConfig('gpt-4');
+                
+                resultDiv.className = 'test-result test-success';
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `
+                    ✅ GPT-5 Config:<br>
+                    - Max Tokens: ${gpt5Config.maxTokens}<br>
+                    - Is Default: ${gpt5Config.isDefault}<br><br>
+                    ✅ GPT-4 Config:<br>
+                    - Max Tokens: ${gpt4Config.maxTokens}<br>
+                    - Is Default: ${gpt4Config.isDefault}
+                `;
+                
+            } catch (error) {
+                resultDiv.className = 'test-result test-error';
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = `❌ Error: ${error.message}`;
+            }
+        };
+
+        window.testUserPreferences = function() {
+            const resultDiv = document.getElementById('preferences-result');
+            
+            try {
+                // Test setting GPT-5 as preference
+                aiIntegration.setModel('gpt-5');
+                const preferences = storage.getUserPreferences();
+                
+                resultDiv.className = 'test-result test-success';
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `
+                    ✅ Set GPT-5 as preferred model<br>
+                    ✅ Saved preference: <strong>${preferences.aiModel}</strong><br>
+                    ✅ Current model: <strong>${aiIntegration.getModel()}</strong>
+                `;
+                
+            } catch (error) {
+                resultDiv.className = 'test-result test-error';
+                resultDiv.style.display = 'block';
+                resultDiv.textContent = `❌ Error: ${error.message}`;
+            }
+        };
+
+        window.openSettingsModal = function() {
+            const modal = document.getElementById('settings-modal');
+            const modalBody = modal.querySelector('.modal-body');
+            
+            // Simulate the settings modal population
+            const availableModels = aiIntegration.getAvailableModels();
+            const currentModel = aiIntegration.getModel();
+            
+            const modelOptions = availableModels.map(model => {
+                const isSelected = currentModel === model.id ? 'selected' : '';
+                const badge = model.id === 'gpt-5' ? ' (Latest)' : '';
+                return `<option value="${model.id}" ${isSelected} title="${model.description}">${model.name}${badge}</option>`;
+            }).join('');
+            
+            modalBody.innerHTML = `
+                <div class="form-group">
+                    <label class="form-label" for="ai-model-select">
+                        AI Model
+                        ${currentModel === 'gpt-5' ? '<span class="gpt5-badge">Latest</span>' : ''}
+                    </label>
+                    <select id="ai-model-select" class="form-select">
+                        ${modelOptions}
+                    </select>
+                    <div class="form-help">
+                        Choose the AI model for code generation. GPT-5 offers the most advanced capabilities.
+                    </div>
+                    ${currentModel === 'gpt-5' ? '<div class="model-selection-indicator">Using the latest GPT-5 model for superior results</div>' : ''}
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-primary" onclick="closeSettingsModal()">Close</button>
+                </div>
+            `;
+            
+            modal.style.display = 'flex';
+        };
+
+        window.closeSettingsModal = function() {
+            const modal = document.getElementById('settings-modal');
+            modal.style.display = 'none';
+        };
+
+        // Auto-run tests on page load
+        setTimeout(() => {
+            testAvailableModels();
+            testDefaultModel();
+            testModelConfig();
+        }, 500);
+    </script>
+</body>
+</html>

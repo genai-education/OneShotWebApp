@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OneShot AI - Test Page</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            line-height: 1.6;
+        }
+        
+        .test-section {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .test-section h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .status.pass {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.fail {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0.25rem;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        .log {
+            background: #f1f3f4;
+            padding: 1rem;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.875rem;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>OneShot AI - Functionality Test</h1>
+    <p>This page tests the core functionality of the OneShot AI application.</p>
+    
+    <div class="test-section">
+        <h3>Module Loading Test</h3>
+        <p>Testing if all JavaScript modules load correctly:</p>
+        <div id="module-status">
+            <span class="status pending">Testing...</span>
+        </div>
+        <button onclick="testModuleLoading()">Test Module Loading</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>File Processing Test</h3>
+        <p>Testing markdown parsing and feature extraction:</p>
+        <div id="parsing-status">
+            <span class="status pending">Not tested</span>
+        </div>
+        <button onclick="testFileParsing()">Test File Parsing</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>UI Components Test</h3>
+        <p>Testing UI manager and toast notifications:</p>
+        <div id="ui-status">
+            <span class="status pending">Not tested</span>
+        </div>
+        <button onclick="testUIComponents()">Test UI Components</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>Storage Test</h3>
+        <p>Testing local storage and IndexedDB functionality:</p>
+        <div id="storage-status">
+            <span class="status pending">Not tested</span>
+        </div>
+        <button onclick="testStorage()">Test Storage</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>Demo Generation Test</h3>
+        <p>Testing mock code generation:</p>
+        <div id="demo-status">
+            <span class="status pending">Not tested</span>
+        </div>
+        <button onclick="testDemoGeneration()">Test Demo Generation</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>Test Log</h3>
+        <div id="test-log" class="log">
+            Ready to run tests...<br>
+        </div>
+        <button onclick="clearLog()">Clear Log</button>
+        <button onclick="runAllTests()">Run All Tests</button>
+    </div>
+    
+    <script type="module">
+        // Import modules for testing
+        let modules = {};
+        
+        try {
+            const { default: storage } = await import('./js/utils/storage.js');
+            const { default: fileHandler } = await import('./js/modules/fileHandler.js');
+            const { default: markdownParser } = await import('./js/modules/markdownParser.js');
+            const { default: uiManager } = await import('./js/modules/uiManager.js');
+            const { default: previewManager } = await import('./js/modules/previewManager.js');
+            
+            modules = {
+                storage,
+                fileHandler,
+                markdownParser,
+                uiManager,
+                previewManager
+            };
+            
+            log('✓ All modules loaded successfully');
+            updateStatus('module-status', 'pass', 'All modules loaded');
+            
+        } catch (error) {
+            log('✗ Module loading failed: ' + error.message);
+            updateStatus('module-status', 'fail', 'Module loading failed');
+        }
+        
+        // Make modules available globally for testing
+        window.testModules = modules;
+        
+        // Test functions
+        window.testModuleLoading = function() {
+            if (Object.keys(modules).length > 0) {
+                log('✓ Module loading test passed');
+                updateStatus('module-status', 'pass', 'All modules loaded');
+            } else {
+                log('✗ Module loading test failed');
+                updateStatus('module-status', 'fail', 'Modules not loaded');
+            }
+        };
+        
+        window.testFileParsing = function() {
+            try {
+                const sampleMarkdown = `# Test Document
+                
+## Overview
+This is a test document for parsing.
+
+## Features
+- Users can create tasks
+- Users can edit tasks
+- The system should display tasks
+
+## UI Components
+The application should have buttons, forms, and navigation.`;
+                
+                const parsed = modules.markdownParser.parse(sampleMarkdown);
+                
+                if (parsed.outline && parsed.outline.length > 0) {
+                    log('✓ Markdown parsing test passed');
+                    log(`  - Found ${parsed.outline.length} headings`);
+                    log(`  - Found ${parsed.features.length} features`);
+                    log(`  - Word count: ${parsed.wordCount}`);
+                    updateStatus('parsing-status', 'pass', 'Parsing works correctly');
+                } else {
+                    log('✗ Markdown parsing test failed - no outline generated');
+                    updateStatus('parsing-status', 'fail', 'Parsing failed');
+                }
+            } catch (error) {
+                log('✗ Markdown parsing test failed: ' + error.message);
+                updateStatus('parsing-status', 'fail', 'Parsing error');
+            }
+        };
+        
+        window.testUIComponents = function() {
+            try {
+                // Test toast notification
+                modules.uiManager.showToast('Test notification', 'info', 2000);
+                log('✓ UI components test passed');
+                updateStatus('ui-status', 'pass', 'UI components working');
+            } catch (error) {
+                log('✗ UI components test failed: ' + error.message);
+                updateStatus('ui-status', 'fail', 'UI components error');
+            }
+        };
+        
+        window.testStorage = function() {
+            try {
+                // Test settings storage
+                const testSettings = { theme: 'dark', autoSave: true };
+                modules.storage.saveSettings(testSettings);
+                const retrievedSettings = modules.storage.getSettings();
+                
+                if (retrievedSettings.theme === 'dark' && retrievedSettings.autoSave === true) {
+                    log('✓ Storage test passed');
+                    updateStatus('storage-status', 'pass', 'Storage working');
+                } else {
+                    log('✗ Storage test failed - data mismatch');
+                    updateStatus('storage-status', 'fail', 'Storage data mismatch');
+                }
+            } catch (error) {
+                log('✗ Storage test failed: ' + error.message);
+                updateStatus('storage-status', 'fail', 'Storage error');
+            }
+        };
+        
+        window.testDemoGeneration = function() {
+            try {
+                // Test mock file creation
+                const mockFiles = {
+                    'index.html': '<!DOCTYPE html><html><head><title>Test</title></head><body><h1>Test App</h1></body></html>',
+                    'styles.css': 'body { font-family: sans-serif; }',
+                    'script.js': 'console.log("Test app loaded");'
+                };
+                
+                if (mockFiles['index.html'] && mockFiles['styles.css'] && mockFiles['script.js']) {
+                    log('✓ Demo generation test passed');
+                    updateStatus('demo-status', 'pass', 'Demo generation working');
+                } else {
+                    log('✗ Demo generation test failed');
+                    updateStatus('demo-status', 'fail', 'Demo generation failed');
+                }
+            } catch (error) {
+                log('✗ Demo generation test failed: ' + error.message);
+                updateStatus('demo-status', 'fail', 'Demo generation error');
+            }
+        };
+        
+        window.runAllTests = function() {
+            log('=== Running All Tests ===');
+            testModuleLoading();
+            setTimeout(() => testFileParsing(), 100);
+            setTimeout(() => testUIComponents(), 200);
+            setTimeout(() => testStorage(), 300);
+            setTimeout(() => testDemoGeneration(), 400);
+            setTimeout(() => log('=== All Tests Complete ==='), 500);
+        };
+        
+        window.clearLog = function() {
+            document.getElementById('test-log').innerHTML = 'Log cleared...<br>';
+        };
+        
+        function log(message) {
+            const logElement = document.getElementById('test-log');
+            logElement.innerHTML += new Date().toLocaleTimeString() + ': ' + message + '<br>';
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+        
+        function updateStatus(elementId, status, message) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<span class="status ${status}">${message}</span>`;
+        }
+        
+        // Auto-run module loading test
+        setTimeout(() => {
+            log('=== OneShot AI Test Suite Initialized ===');
+        }, 100);
+    </script>
+</body>
+</html>

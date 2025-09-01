@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Professional Brand Analyzer - AI-powered personal branding optimization for professionals. Analyze your online presence across LinkedIn, Twitter, Medium and more.">
+  <meta name="keywords" content="professional branding, social media analytics, career development, online presence, LinkedIn optimization, personal brand">
+  <meta name="author" content="Professional Brand Analyzer">
+  <meta name="robots" content="index, follow">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="">
+  <meta property="og:title" content="Professional Brand Analyzer - AI-Powered Personal Branding">
+  <meta property="og:description" content="Analyze and optimize your professional online presence across platforms with AI-powered insights and recommendations.">
+  <meta property="og:image" content="">
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image">
+  <meta property="twitter:url" content="">
+  <meta property="twitter:title" content="Professional Brand Analyzer - AI-Powered Personal Branding">
+  <meta property="twitter:description" content="Analyze and optimize your professional online presence across platforms with AI-powered insights and recommendations.">
+  <meta property="twitter:image" content="">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2337b6ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/><circle cx='9' cy='7' r='4'/><path d='M22 21v-2a4 4 0 0 0-3-3.87'/><path d='M16 3.13a4 4 0 0 1 0 7.75'/></svg>">
+
+  <!-- Preload critical resources -->
+  <link rel="preload" href="styles/styles.css" as="style">
+  <link rel="preload" href="scripts/script.js" as="script">
+
+  <!-- DNS prefetch for potential external resources -->
+  <link rel="dns-prefetch" href="//fonts.googleapis.com">
+
+  <title>Professional Brand Analyzer - AI-Powered Personal Branding</title>
+  <link rel="stylesheet" href="styles/styles.css">
+
+  <!-- Theme color for mobile browsers -->
+  <meta name="theme-color" content="#0f1724">
+  <meta name="msapplication-TileColor" content="#0f1724">
+</head>
+<body>
+  <!-- ARIA live region for announcements (JS will create if missing) -->
+  <div id="pba-aria-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="site-header" role="banner">
+    <div class="container">
+      <h1 class="site-title">Professional Brand Analyzer</h1>
+      <p class="site-tagline">AI-powered personal branding optimization for professionals</p>
+
+      <nav class="main-nav" role="navigation" aria-label="Main navigation">
+        <ul class="nav-list">
+          <li><a href="#dashboard">Dashboard</a></li>
+          <li><a href="#connect">Connect Platforms</a></li>
+          <li><a href="#analysis">Analysis</a></li>
+          <li><a href="#recommendations">Recommendations</a></li>
+          <li><a href="#compose">Compose & Schedule</a></li>
+          <li><a href="#alerts">Alerts</a></li>
+          <li><a href="#settings">Settings</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="dashboard" class="main" role="main">
+    <div class="container grid">
+
+      <!-- Left Column: Connections, Monitoring, Compose -->
+      <section class="panel panel--left" aria-labelledby="connections-heading">
+        <h2 id="connections-heading">Connections & Monitoring</h2>
+
+        <!-- Connect Platforms -->
+        <section id="connect" class="card" aria-labelledby="connect-heading" >
+          <h3 id="connect-heading">Connect a Platform</h3>
+          <form id="connect-form" class="form connect-form" aria-describedby="connect-desc" novalidate>
+            <p id="connect-desc" class="sr-only">Connect your professional accounts to enable analysis and monitoring.</p>
+
+            <label for="connect-platform">Platform</label>
+            <select id="connect-platform" name="platform" required>
+              <option value="">Select platform</option>
+              <option value="linkedin">LinkedIn</option>
+              <option value="twitter">Twitter</option>
+              <option value="medium">Medium</option>
+              <option value="website">Personal Website</option>
+              <option value="forum">Professional Forums</option>
+            </select>
+
+            <label for="connect-handle">Handle or URL</label>
+            <input id="connect-handle" name="handle" type="text" autocomplete="off" placeholder="e.g. @yourhandle or https://..." required>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="connect-submit">Connect</button>
+            </div>
+
+            <!-- Status area referenced by JS -->
+            <div id="connect-status" class="connect-status" role="status" aria-live="polite" aria-atomic="true"></div>
+          </form>
+
+          <!-- Connected platforms list (JS populates) -->
+          <div id="connected-platforms" class="connected-platforms" aria-live="polite" aria-atomic="true"></div>
+        </section>
+
+        <!-- Monitoring controls -->
+        <section class="card monitoring-card" aria-labelledby="monitoring-heading">
+          <h3 id="monitoring-heading">Real-time Monitoring</h3>
+          <p class="monitoring-desc">Start or stop simulated real-time monitoring of connected platforms.</p>
+          <div class="monitor-controls">
+            <button id="monitor-toggle-btn" class="btn" type="button" aria-pressed="false">Start Monitoring</button>
+            <button id="run-analysis-btn" class="btn btn-secondary" type="button">Run Full Analysis</button>
+          </div>
+        </section>
+
+        <!-- Compose & Schedule -->
+        <section id="compose" class="card" aria-labelledby="compose-heading">
+          <h3 id="compose-heading">Compose & Schedule Post</h3>
+          <form id="compose-form" class="form compose-form" aria-describedby="compose-desc" novalidate>
+            <p id="compose-desc" class="sr-only">Compose content and schedule posts to connected platforms.</p>
+
+            <label for="compose-platform-target">Post to</label>
+            <select id="compose-platform-target" name="platform-target" required>
+              <option value="">Select connected platform</option>
+              <option value="linkedin">LinkedIn</option>
+              <option value="twitter">Twitter</option>
+              <option value="medium">Medium</option>
+              <option value="website">Personal Website</option>
+              <option value="forum">Professional Forums</option>
+            </select>
+
+            <label for="compose-content">Content</label>
+            <textarea id="compose-content" name="content" rows="5" placeholder="Write your post..." required></textarea>
+
+            <label for="compose-keywords">Keywords / Hashtags</label>
+            <input id="compose-keywords" name="keywords" type="text" placeholder="keyword1, keyword2">
+
+            <label for="compose-schedule">Schedule (optional)</label>
+            <input id="compose-schedule" name="schedule-datetime" type="datetime-local" aria-label="Schedule post date and time">
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Schedule Post</button>
+            </div>
+          </form>
+
+          <!-- Scheduled jobs -->
+          <div id="scheduled-jobs" class="scheduled-jobs" aria-live="polite" aria-atomic="true"></div>
+        </section>
+      </section>
+
+      <!-- Right Column: Analysis, Recommendations, Alerts -->
+      <section class="panel panel--right" aria-labelledby="analysis-heading">
+        <h2 id="analysis-heading">Analysis & Insights</h2>
+
+        <!-- Analysis Summary -->
+        <section id="analysis-summary" class="card analysis-card" aria-labelledby="brand-strength-heading">
+          <!-- JS will populate analysis summary here -->
+          <div class="placeholder">No analysis available. Run an analysis to see results.</div>
+        </section>
+
+        <!-- Recommendations -->
+        <section id="recommendations-panel" class="card recommendations-card" aria-labelledby="recommendations-heading">
+          <h3 id="recommendations-heading">Content Recommendations</h3>
+          <!-- JS will populate recommendations here -->
+          <div class="placeholder">No recommendations available. Run analysis to generate suggestions.</div>
+        </section>
+
+        <!-- Alerts -->
+        <section id="alerts" class="card alerts-card" aria-labelledby="alerts-heading">
+          <h3 id="alerts-heading">Alerts & Incidents</h3>
+          <div id="alerts-panel" class="alerts-panel" role="region" aria-live="assertive" aria-atomic="true">
+            <!-- JS will render alerts here -->
+            <div class="placeholder">No active alerts.</div>
+          </div>
+        </section>
+
+        <!-- Actions: Export / Copy -->
+        <section class="card actions-card" aria-labelledby="actions-heading">
+          <h3 id="actions-heading">Export & Share</h3>
+          <div class="actions">
+            <button id="export-analysis-btn" class="btn" type="button">Export Analysis (JSON)</button>
+            <button id="copy-summary-btn" class="btn" type="button">Copy Summary</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- Full width: Settings and Data Upload -->
+      <section id="settings" class="panel panel--full card" aria-labelledby="settings-heading">
+        <h2 id="settings-heading">Settings & Data Ingestion</h2>
+
+        <form id="settings-form" class="form settings-form" aria-describedby="settings-desc" novalidate>
+          <p id="settings-desc" class="sr-only">Configure analysis parameters and polling interval for monitoring.</p>
+
+          <label for="lookbackDays">Lookback Days</label>
+          <input id="lookbackDays" name="lookbackDays" type="number" min="7" max="365" value="90">
+
+          <label for="minEngagementThreshold">Min Engagement Threshold</label>
+          <input id="minEngagementThreshold" name="minEngagementThreshold" type="number" min="0" value="5">
+
+          <label for="pollingIntervalMs">Polling Interval (ms)</label>
+          <input id="pollingIntervalMs" name="pollingIntervalMs" type="number" min="1000" value="5000">
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </div>
+        </form>
+
+        <div class="data-ingest">
+          <h3>Upload Data</h3>
+          <p>Upload CSV or JSON exports of posts to ingest into analysis.</p>
+          <input id="data-upload" class="file-input" type="file" accept=".csv,application/json,text/csv" aria-describedby="data-upload-desc">
+          <p id="data-upload-desc" class="sr-only">Choose a CSV or JSON file to upload posts data for analysis.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Investigation Modal (hidden by default) -->
+  <div id="investigation-modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="investigation-title" style="display:none;">
+    <div class="modal-content">
+      <header class="modal-header">
+        <h2 id="investigation-title" class="modal-title">Investigation</h2>
+        <button class="modal-close" type="button" aria-label="Close investigation dialog">&times;</button>
+      </header>
+      <div class="modal-body" role="document">
+        <!-- JS will populate modal body -->
+        <pre class="modal-text"></pre>
+      </div>
+      <footer class="modal-footer">
+        <button class="btn modal-close" type="button">Close</button>
+      </footer>
+    </div>
+  </div>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container">
+      <p>&copy; <span id="year"></span> Professional Brand Analyzer</p>
+      <p class="small">Privacy-first. GDPR & CCPA aware.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Small inline script to set the year dynamically and ensure elements referenced in JS exist before external script loads.
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+
+  <script src="scripts/script.js"></script>
+</body>
+</html>
